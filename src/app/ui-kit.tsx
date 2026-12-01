@@ -3,6 +3,8 @@ import { View } from 'react-native';
 
 import { BrandMark } from '@/components/BrandMark';
 import { addDays, lastNDays, toDayKey } from '@/domain/dates';
+import { LEAGUES, PATH_IDS, type PandaMood } from '@/domain/progression';
+import { Panda } from '@/features/panda/Panda';
 import type { DayProgress, HabitDayCell } from '@/domain/progress';
 import { useTheme } from '@/theme/ThemeProvider';
 import { SWATCHES } from '@/theme/tokens';
@@ -98,8 +100,30 @@ export default function UiKit() {
   }, [today]);
 
   return (
-    <Screen back title="Design system" subtitle={`Calm night · ${scheme} theme`}>
+    <Screen back title="Design system" subtitle={`Bamboo Night · ${scheme} theme`}>
       <View style={{ gap: 28 }}>
+        <Section title="Character">
+          <Text variant="caption" tone="muted">
+            The panda wears the league metal; its gear and aura come from the path.
+          </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {LEAGUES.map((l, i) => (
+              <View key={l.id} style={{ alignItems: 'center', width: 96 }}>
+                <Panda league={l.id} path={PATH_IDS[i % 4]} size={92} energy={0.3 + i * 0.15} animated={false} />
+                <Text variant="caption">{l.name}</Text>
+              </View>
+            ))}
+          </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {(['ready', 'happy', 'radiant', 'determined', 'resting'] as PandaMood[]).map((m) => (
+              <View key={m} style={{ alignItems: 'center', width: 96 }}>
+                <Panda league="silver" path="warrior" mood={m} size={92} animated={false} />
+                <Text variant="caption">{m}</Text>
+              </View>
+            ))}
+          </View>
+        </Section>
+
         <Section title="Brand & colour">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
             <BrandMark size={64} />
@@ -109,7 +133,7 @@ export default function UiKit() {
                 ['surface', colors.surface],
                 ['primary', colors.primary],
                 ['accent', colors.accent],
-                ['violet', colors.violet],
+                ['spirit', colors.spirit],
                 ['danger', colors.danger],
               ].map(([n, c]) => (
                 <View key={n} style={{ alignItems: 'center', gap: 4 }}>
@@ -124,8 +148,8 @@ export default function UiKit() {
         </Section>
 
         <Section title="Typography">
-          <Text variant="display">Display · Fraunces</Text>
-          <Text variant="title">Title · Fraunces</Text>
+          <Text variant="display">Display · Nunito Black</Text>
+          <Text variant="title">Title · Nunito ExtraBold</Text>
           <Text variant="h2">Heading 2 · Inter</Text>
           <Text variant="h3">Heading 3</Text>
           <Text variant="body">Body text for reading comfortably on a phone.</Text>
@@ -136,7 +160,7 @@ export default function UiKit() {
           <Text variant="overline" tone="muted">
             Overline
           </Text>
-          <Text variant="serif">“Serif for prayers and affirmations.”</Text>
+          <Text variant="reading">“Serif for prayers and affirmations.”</Text>
         </Section>
 
         <Section title="Buttons">
@@ -167,19 +191,19 @@ export default function UiKit() {
             <Chip label="With icon" icon="map-marker-outline" />
             <Chip label="Input chip" onRemove={() => toast('Removed')} />
             <Chip label="Danger" tone="danger" icon="cancel" size="sm" />
-            <Chip label="Identity" dotColor={colors.violet} size="sm" />
+            <Chip label="Identity" dotColor={colors.spirit} size="sm" />
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             <Badge label="Primary" />
             <Badge label="Accent" tone="accent" icon="crown-outline" />
-            <Badge label="Violet" tone="violet" />
+            <Badge label="Violet" tone="spirit" />
             <Badge label="Danger" tone="danger" icon="repeat" />
             <Badge label="Neutral" tone="neutral" />
             <StreakBadge count={12} />
           </View>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Avatar label="Keshav Kumar" />
-            <Avatar emoji="📖" color={colors.violet} />
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <Avatar label="Alex Morgan" />
+            <Avatar emoji="📖" color={colors.spirit} />
             <Avatar emoji="💪" color={colors.primary} size={56} />
           </View>
         </Section>
@@ -237,12 +261,12 @@ export default function UiKit() {
             <ProgressRing progress={0.66} size={72} stroke={7}>
               <Text variant="bodyStrong">4/6</Text>
             </ProgressRing>
-            <View style={{ flex: 1, gap: 10 }}>
+            <View style={{ flex: 1, gap: 12 }}>
               <ProgressBar progress={0.4} />
-              <ProgressBar progress={0.8} color={colors.violet} />
+              <ProgressBar progress={0.8} color={colors.spirit} />
             </View>
           </View>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flexDirection: 'row', gap: 12 }}>
             <StatTile style={{ flex: 1 }} label="Last 7 days" value="72%" icon="chart-donut" delta={8} deltaLabel="pts vs prev" />
             <StatTile style={{ flex: 1 }} label="Slips" value="1" icon="repeat" delta={-2} deltaLabel="vs prev" upIsGood={false} />
           </View>
@@ -268,14 +292,14 @@ export default function UiKit() {
           <Card variant="outlined">
             <Text variant="bodyStrong">Outlined card</Text>
           </Card>
-          <Card variant="tonal" tone="violet">
-            <Text variant="bodyStrong">Tonal card (violet)</Text>
+          <Card variant="tonal" tone="spirit">
+            <Text variant="bodyStrong">Tonal card (spirit)</Text>
           </Card>
           <Card variant="hero">
             <Text variant="bodyStrong">Hero gradient card</Text>
           </Card>
-          <Card variant="prayer" emphasized tone="violet">
-            <Text variant="serif">Prayer gradient card</Text>
+          <Card variant="prayer" emphasized tone="spirit">
+            <Text variant="reading">Prayer gradient card</Text>
           </Card>
           <Card>
             <Accordion
@@ -288,7 +312,7 @@ export default function UiKit() {
               </Text>
             </Accordion>
           </Card>
-          <Card padding={6}>
+          <Card padding={8}>
             <ListItem icon="bell-outline" title="List item" subtitle="With subtitle and chevron" onPress={() => {}} />
             <Divider inset={64} />
             <ListItem icon="fingerprint" title="With switch" chevron={false} trailing={<Switch value={on} onChange={setOn} label="Switch" />} />
@@ -316,7 +340,7 @@ export default function UiKit() {
         </Section>
 
         <Section title="Icons">
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
             {(['white-balance-sunny', 'calendar-check', 'lightbulb-on', 'flag', 'account-circle', 'hands-pray', 'fire', 'shield-check-outline', 'map-marker-radius-outline', 'bell-ring-outline', 'crown-outline', 'fingerprint'] as const).map((n) => (
               <Icon key={n} name={n} size={24} color={colors.textMuted} />
             ))}

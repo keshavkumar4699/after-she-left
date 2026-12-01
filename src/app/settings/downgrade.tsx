@@ -42,7 +42,7 @@ export default function DowngradeScreen() {
           <SectionHeader title={`Habits · ${habitIds.length}/${LIMITS.free.habits}`} />
           <Card padding={8}>
             {habits.map((h) => (
-              <View key={h.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10 }}>
+              <View key={h.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}>
                 <Checkbox checked={habitIds.includes(h.id)} label={h.name} size={26} onChange={() => toggle(habitIds, setHabitIds, h.id, LIMITS.free.habits)} />
                 <Avatar emoji={h.emoji} color={h.color} size={34} />
                 <Text variant="bodyStrong" style={{ flex: 1 }}>
@@ -58,7 +58,7 @@ export default function DowngradeScreen() {
           <SectionHeader title={`Goals · ${goalIds.length}/${LIMITS.free.goals}`} />
           <Card padding={8}>
             {goals.map((g) => (
-              <View key={g.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10 }}>
+              <View key={g.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}>
                 <Checkbox checked={goalIds.includes(g.id)} label={g.title} size={26} onChange={() => toggle(goalIds, setGoalIds, g.id, LIMITS.free.goals)} />
                 <Text variant="bodyStrong" style={{ flex: 1 }}>
                   {g.title}

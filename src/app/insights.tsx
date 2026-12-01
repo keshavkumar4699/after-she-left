@@ -3,11 +3,11 @@ import { useMemo } from 'react';
 import { View } from 'react-native';
 
 import { AdBanner } from '@/components/AdBanner';
-import { lessonStats, topTriggers, weeklyCompletion } from '@/domain/insights';
+import { lessonStats, topTriggers, weekCoachLine, weeklyCompletion } from '@/domain/insights';
 import { habitStats, logsForHabit, weekOverWeek } from '@/domain/progress';
 import { useActiveHabits, useCheckins, useCircumstances, useHabitLogs, usePlanInfo, useToday } from '@/store/hooks';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Avatar, Button, Card, ColumnChart, Icon, ProgressRing, Screen, SectionHeader, StatTile, StreakBadge, Text } from '@/ui';
+import { Avatar, Button, Card, ColumnChart, Icon, ProgressRing, RollingNumber, Screen, SectionHeader, StatTile, StreakBadge, Text } from '@/ui';
 
 export default function InsightsScreen() {
   const { colors } = useTheme();
@@ -35,25 +35,30 @@ export default function InsightsScreen() {
   return (
     <Screen back title="Insights" subtitle="Compete with who you were last week.">
       <View style={{ gap: 24 }}>
-        <View style={{ gap: 10 }}>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <StatTile
-              label="Last 7 days"
-              value={`${Math.round(wow.current.ratio * 100)}%`}
-              icon="chart-donut"
-              delta={Math.round((wow.current.ratio - wow.previous.ratio) * 100)}
-              deltaLabel="pts vs prev 7 days"
-            />
-            <StatTile style={{ flex: 1 }} label="Best streak" value={String(best)} icon="fire" iconColor={colors.accent} />
+        <Card variant="hero" padding={20}>
+          <Text variant="overline" tone="muted">
+            Promises kept · last 7 days
+          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
+            <RollingNumber variant="hero" value={Math.round(wow.current.ratio * 100)} format={(n) => `${n}%`} />
+            <Text variant="body" tone="muted">
+              {wow.current.done} of {wow.current.planned}
+            </Text>
           </View>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <StatTile style={{ flex: 1 }} label="Avoided · 30d" value={String(lessons.avoided)} icon="shield-check-outline" />
-            <StatTile
-              label="Days since a slip"
-              value={lessons.daysSinceRepeat === null ? '–' : String(lessons.daysSinceRepeat)}
-              icon="calendar-heart"
-            />
-          </View>
+          <Text variant="body" style={{ marginTop: 8 }}>
+            {weekCoachLine(wow.current, wow.previous, lessons.repeated)}
+          </Text>
+        </Card>
+
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          <StatTile style={{ flex: 1 }} label="Best streak" value={String(best)} icon="fire" iconColor={colors.accent} />
+          <StatTile style={{ flex: 1 }} label="Avoided · 30d" value={String(lessons.avoided)} icon="shield-check-outline" />
+          <StatTile
+            style={{ flex: 1 }}
+            label="Since a slip"
+            value={lessons.daysSinceRepeat === null ? '–' : `${lessons.daysSinceRepeat}d`}
+            icon="calendar-heart"
+          />
         </View>
 
         <View>
@@ -77,7 +82,7 @@ export default function InsightsScreen() {
           <SectionHeader title="Your habits · last 7 days" />
           <Card padding={8}>
             {board.map(({ habit, stats }, i) => (
-              <View key={habit.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10 }}>
+              <View key={habit.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}>
                 <Text variant="caption" tone="muted" style={{ width: 16 }}>
                   {i + 1}
                 </Text>
@@ -128,7 +133,7 @@ export default function InsightsScreen() {
             </Card>
           ) : (
             <Card variant="tonal" tone="accent">
-              <View style={{ gap: 10, alignItems: 'flex-start' }}>
+              <View style={{ gap: 12, alignItems: 'flex-start' }}>
                 <Icon name="lock-outline" size={22} color={colors.accent} />
                 <Text variant="bodyStrong">See which moments trip you up most</Text>
                 <Text variant="caption" tone="muted">

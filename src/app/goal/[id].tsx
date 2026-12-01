@@ -127,7 +127,7 @@ export default function GoalEditor() {
             <Text variant="overline" tone="muted">
               Already achieved{daysLeft !== null && daysLeft >= 0 ? ` · ${daysLeft} days to go` : ''}
             </Text>
-            <Text variant="serif" style={{ fontSize: 20, lineHeight: 30 }}>
+            <Text variant="reading" style={{ fontSize: 20, lineHeight: 30 }}>
               “{affirmation}”
             </Text>
           </View>
@@ -172,7 +172,7 @@ export default function GoalEditor() {
       <FormSection title={`How specific is it? ${score}/5`}>
         <ProgressBar progress={score / 5} color={score === 5 ? colors.primary : colors.accent} />
         {checks.map((c) => (
-          <View key={c.label} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+          <View key={c.label} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
             <Icon name={c.ok ? 'check-circle' : 'circle-outline'} size={20} color={c.ok ? colors.primary : colors.textSubtle} />
             <Text variant="body" tone={c.ok ? 'default' : 'muted'}>
               {c.label}
@@ -233,7 +233,7 @@ export default function GoalEditor() {
           </Text>
         )}
         {habitIds.length ? (
-          <View style={{ flexDirection: 'row', gap: 6 }}>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
             {habits.filter((h) => habitIds.includes(h.id)).map((h) => (
               <Avatar key={h.id} emoji={h.emoji} color={h.color} size={30} />
             ))}

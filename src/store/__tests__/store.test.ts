@@ -1,5 +1,5 @@
 import { addDays, toDayKey } from '@/domain/dates';
-import { DAY_MS } from '@/domain/entitlements';
+import { DAY_MS, newTrialPlan } from '@/domain/entitlements';
 import type { Habit } from '@/domain/types';
 import { buildDemo } from '../demo';
 import { useStore } from '../useStore';
@@ -45,6 +45,8 @@ const endTrial = () => useStore.getState().setPlan({ tier: 'trial', trialEndsAt:
 
 beforeEach(() => {
   useStore.getState().resetAll();
+  // resetAll keeps the plan (by design), so each test starts a fresh install explicitly.
+  useStore.setState({ plan: newTrialPlan(Date.now()), engagement: { ...useStore.getState().engagement, trialStarted: false } });
   useStore.getState().completeOnboarding({ displayName: 'Test', beginnerMode: false });
   useStore.getState().updateSettings({ beginnerMode: false });
 });
@@ -137,5 +139,46 @@ describe('AI prayer quota', () => {
     }
     expect(useStore.getState().aiAllowance(true)).toEqual({ ok: false, remaining: 0 });
     expect(useStore.getState().aiAllowance(false)).toEqual({ ok: true, remaining: 7 });
+  });
+});
+
+describe('install-level state', () => {
+  it('resetting all data does not start another free trial', () => {
+    endTrial();
+    useStore.getState().resetAll();
+    useStore.getState().completeOnboarding({ displayName: 'Again' });
+    expect(useStore.getState().plan.trialEndsAt).toBeLessThan(Date.now());
+  });
+
+  it('counts distinct days the app was opened', () => {
+    const s = useStore.getState();
+    s.recordOpen();
+    s.recordOpen();
+    expect(useStore.getState().engagement.openDays).toBe(1);
+    expect(useStore.getState().engagement.firstOpenDay).toBe(toDayKey());
+  });
+});
+
+describe('study cards and coach', () => {
+  it('makes a deck of cards that join spaced review, and deleting a deck removes its cards', () => {
+    const s = useStore.getState();
+    const deckId = s.addDeck({ title: 'Money rules', source: 'text', cards: [{ front: 'Q1', back: 'A1' }, { front: 'Q2', back: 'A2' }] });
+    const cards = Object.values(useStore.getState().cards).filter((c) => c.deckId === deckId);
+    expect(cards).toHaveLength(2);
+    expect(cards[0].review.stage).toBe(0);
+    useStore.getState().reviewCard(cards[0].id, 'remembered');
+    expect(useStore.getState().cards[cards[0].id].review.stage).toBe(1);
+    useStore.getState().deleteDeck(deckId);
+    expect(Object.values(useStore.getState().cards).every((c) => c.deckId !== deckId || c.deletedAt)).toBe(true);
+    expect(useStore.getState().decks[deckId].deletedAt).toBeTruthy();
+  });
+
+  it('keeps only the last 60 coach messages on the phone', () => {
+    for (let i = 0; i < 65; i++) useStore.getState().addCoachMessage(i % 2 ? 'assistant' : 'user', `m${i}`);
+    const coach = useStore.getState().coach;
+    expect(coach).toHaveLength(60);
+    expect(coach[59].text).toBe('m64');
+    useStore.getState().clearCoach();
+    expect(useStore.getState().coach).toHaveLength(0);
   });
 });

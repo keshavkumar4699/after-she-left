@@ -52,7 +52,7 @@ export default function MistakeDetail() {
         </>
       }
       footer={
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flexDirection: 'row', gap: 12 }}>
           <Button label="I slipped again" icon="repeat" variant="danger" onPress={() => setConfirmSlip(true)} style={{ flex: 1 }} fullWidth />
           {mistake.status === 'learned' ? (
             <Button label="Mark active" variant="outline" onPress={() => updateMistake(id, { status: 'active' })} style={{ flex: 1 }} fullWidth />
@@ -71,7 +71,7 @@ export default function MistakeDetail() {
         </View>
       }>
       <View style={{ gap: 20 }}>
-        <View style={{ gap: 10 }}>
+        <View style={{ gap: 12 }}>
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <Badge label={meta.label} icon={meta.icon} tone="neutral" />
             <Badge label={formatDay(mistake.occurredOn, { withYear: true })} icon="calendar" tone="neutral" />
@@ -82,12 +82,12 @@ export default function MistakeDetail() {
           <SeverityMeter value={mistake.severity} />
         </View>
 
-        <Card variant="tonal" tone="primary" padding={18}>
+        <Card variant="tonal" tone="primary" padding={20}>
           <View style={{ gap: 12 }}>
             <Text variant="overline" tone="primary">
               Your rule
             </Text>
-            <Text variant="serif">
+            <Text variant="reading">
               If {mistake.solution.ifThen.if}, then {mistake.solution.ifThen.then}.
             </Text>
             {mistake.solution.summary ? (
@@ -98,7 +98,7 @@ export default function MistakeDetail() {
             {mistake.solution.steps.length ? (
               <View style={{ gap: 8 }}>
                 {mistake.solution.steps.map((s, i) => (
-                  <View key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+                  <View key={i} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
                     <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: colors.primaryStrong, alignItems: 'center', justifyContent: 'center' }}>
                       <Text variant="caption" color={colors.onPrimary}>
                         {i + 1}
@@ -112,7 +112,7 @@ export default function MistakeDetail() {
               </View>
             ) : null}
             {mistake.solution.dont ? (
-              <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colors.dangerSoft, borderRadius: radius.md, padding: 10 }}>
+              <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colors.dangerSoft, borderRadius: radius.md, padding: 12 }}>
                 <Icon name="cancel" size={18} color={colors.danger} />
                 <Text variant="bodyStrong" style={{ flex: 1 }}>
                   {mistake.solution.dont}
@@ -142,9 +142,9 @@ export default function MistakeDetail() {
                 </View>
               ) : null}
               {mistake.emotions.length ? (
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {mistake.emotions.map((e) => (
-                    <Chip key={e} label={e} size="sm" tone="violet" />
+                    <Chip key={e} label={e} size="sm" tone="spirit" />
                   ))}
                 </View>
               ) : null}
@@ -171,10 +171,10 @@ export default function MistakeDetail() {
           <SectionHeader title="Spaced review" />
           <Card>
             <View style={{ gap: 12 }}>
-              <View style={{ flexDirection: 'row', gap: 6 }} accessibilityLabel={`Review stage ${mistake.review.stage + 1} of ${REVIEW_INTERVALS.length}`}>
+              <View style={{ flexDirection: 'row', gap: 8 }} accessibilityLabel={`Review stage ${mistake.review.stage + 1} of ${REVIEW_INTERVALS.length}`}>
                 {REVIEW_INTERVALS.map((d, i) => (
                   <View key={d} style={{ flex: 1, gap: 4, alignItems: 'center' }}>
-                    <View style={{ height: 6, alignSelf: 'stretch', borderRadius: 3, backgroundColor: i <= mistake.review.stage ? colors.violet : colors.border }} />
+                    <View style={{ height: 6, alignSelf: 'stretch', borderRadius: 3, backgroundColor: i <= mistake.review.stage ? colors.spirit : colors.border }} />
                     <Text variant="caption" tone="subtle" style={{ fontSize: 10 }}>
                       {d}d
                     </Text>
@@ -194,7 +194,7 @@ export default function MistakeDetail() {
           {history.length ? (
             <Card padding={8}>
               {history.map((c) => (
-                <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10 }}>
+                <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}>
                   <Icon name={c.outcome === 'avoided' ? 'shield-check-outline' : 'repeat'} size={20} color={c.outcome === 'avoided' ? colors.primary : colors.danger} />
                   <Text variant="body" style={{ flex: 1 }}>
                     {c.outcome === 'avoided' ? 'Avoided it' : 'Slipped'}
@@ -232,7 +232,7 @@ export default function MistakeDetail() {
         visible={confirmSlip}
         onClose={() => setConfirmSlip(false)}
         icon="heart-outline"
-        tone="violet"
+        tone="spirit"
         title="It happened again. That's okay."
         message="Recording it honestly is how you change it. Your review restarts tomorrow and today's prayer will focus on strength."
         confirmLabel="Record the slip"

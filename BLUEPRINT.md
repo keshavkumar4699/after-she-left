@@ -5,7 +5,12 @@
 A React Native (Expo) Android app that helps one person grow after a painful breakup or hard
 season. It turns **mistakes into rules** that resurface at the right moment, builds **habits** the
 Atomic Habits way, keeps **goals written as if already achieved**, and opens every day with a short
-**prayer** composed from the person's own records.
+**prayer** composed from the person's own records. It is led by a character: **Bao the panda**
+grows stronger with every promise kept, follows the path you choose (Warrior, Mage, Monk or
+Ranger) and earns new armor league by league, from Iron to Diamond.
+
+The design and premium audit behind the current version is in
+[`docs/premium-audit.md`](docs/premium-audit.md).
 
 This document describes the product, the design system and the architecture **as built** in this
 repository. Screenshots live in [`docs/screenshots`](docs/screenshots).
@@ -13,6 +18,10 @@ repository. Screenshots live in [`docs/screenshots`](docs/screenshots).
 | Today | Habits | Lessons | Prayer | Pricing |
 |---|---|---|---|---|
 | ![Today](docs/screenshots/today.png) | ![Habits](docs/screenshots/habits.png) | ![Lessons](docs/screenshots/lessons.png) | ![Prayer](docs/screenshots/prayer.png) | ![Pricing](docs/screenshots/pricing.png) |
+
+| League | Talk to Bao | Insights | Habit done | Welcome |
+|---|---|---|---|---|
+| ![League](docs/screenshots/league.png) | ![Coach](docs/screenshots/coach.png) | ![Insights](docs/screenshots/insights.png) | ![Habit done](docs/screenshots/habit-done-light.png) | ![Welcome](docs/screenshots/onboarding.png) |
 
 ---
 
@@ -30,7 +39,8 @@ repository. Screenshots live in [`docs/screenshots`](docs/screenshots).
 10. [Reminder engine](#10-reminder-engine)
 11. [Pricing, trial, ads & limits](#11-pricing-trial-ads--limits)
 12. [Security & privacy](#12-security--privacy)
-13. [Design system: Calm night](#13-design-system-calm-night)
+13. [Design system: Bamboo Night](#13-design-system-bamboo-night)
+18. [Character & progression](#18-character--progression)
 14. [Code layout](#14-code-layout)
 15. [Testing & verification](#15-testing--verification)
 16. [Play Store checklist](#16-play-store-checklist)
@@ -81,7 +91,9 @@ repository. Screenshots live in [`docs/screenshots`](docs/screenshots).
 | Dashboard | Prayer card, **last-7-days rings**, today's checklist, lessons today, goal affirmation | ✅ Built |
 | Goals | Specificity checklist, "write it for me" affirmation, milestones, linked habits | ✅ Built |
 | Prayer | Needs analyzer + template composer (free); Premium AI: Gemini Nano on the phone, else Claude Haiku 4.5 via a Cloud Function | ✅ Built (Gemini Nano needs on-device QA) |
-| Pricing | 14-day trial, $20/month Premium (RevenueCat), free tier with limits + ads (AdMob) | ✅ Built |
+| Pricing | 14-day trial, Premium $19.99/month or $159.99/year (RevenueCat), free tier with limits + ads (AdMob); paywall first at launch from the 7th day of use | ✅ Built |
+| Character | Bao the panda: paths, leagues (Iron → Diamond), power, moods, league-up moment | ✅ Built |
+| Premium AI | Panda coach, cards from notes (photo / PDF / text), voice dictation → lesson, AI prayer | ✅ Built (device QA pending) |
 | Privacy | Biometric/PIN lock, FLAG_SECURE, private notifications, JSON export | ✅ Built |
 | Cloud | Email sign-in, Firestore sync (last-write-wins), server-owned plan & quota | ✅ Built (needs a Firebase project) |
 | Later | Home-screen widget, app shortcuts, end-to-end encryption, Google sign-in | 🔜 Roadmap |
@@ -94,7 +106,7 @@ repository. Screenshots live in [`docs/screenshots`](docs/screenshots).
 | Navigation | **expo-router** (native Stack + JS Tabs with a custom tab bar) | File-based routes, deep links from notifications |
 | State | **zustand** + `persist` → AsyncStorage | Tiny, synchronous, easy to unit-test; local-first |
 | Animation | **Reanimated 4** (`.get()/.set()` for React Compiler), react-native-svg | Rings, accordions, sheets, checkbox pop |
-| Fonts | Inter (UI) + Fraunces (prayers, titles) via `@expo-google-fonts` | Calm, editorial feel |
+| Fonts | Nunito only (one family) via `@expo-google-fonts/nunito` | Rounded and friendly, fits a character app |
 | Cloud (optional) | **Firebase JS SDK v12** (Auth + Firestore + Functions) | Works in Expo Go and on the web; activated by env vars |
 | On-device AI | **Gemini Nano** via the ML Kit GenAI Prompt API (`com.google.mlkit:genai-prompt`), local Expo module `modules/gemini-nano`; `minSdkVersion 26` via `expo-build-properties` | $0 per prayer and nothing leaves the phone; Android AICore ships and updates the model |
 | Cloud AI | **Claude API** (`claude-haiku-4-5`, structured JSON output) from a Cloud Function, only for Premium phones without Gemini Nano | Key stays in Secret Manager; quota enforced server-side; ~$0.004 per prayer |
@@ -323,11 +335,12 @@ changes, on start, and from the background task).
 
 | Reminder | Trigger | Notes |
 |---|---|---|
-| Morning prayer | daily at prayer time | neutral text by design |
+| Morning prayer | each morning at prayer time (date triggers, next 7 days) | written for that day by the panda ("Gym and Read are planned today"); privacy mode never names habits |
 | Circumstance | weekly per weekday at its time | free tier: first 3; privacy mode hides the lesson |
 | Place | geofence enter/exit (≤ 95 regions) | per-place cooldown, quiet hours respected, lesson from a cached store |
 | Lesson review | date, on days with lessons due | one digest, not one per lesson |
-| Weekly planning | Sunday 7 PM | |
+| Weekly planning | Sunday 7 PM | only while the user is around |
+| Backoff | away 3–6 days: a gentle note every other morning; day 7: one honest goodbye, then silence until the app is opened | lesson reminders the user set are never backed off |
 | Quote nudge | ~4 per week, random time in active hours | only on days with planned habits; never in quiet hours |
 | Never miss twice | today 7:30 PM | only if a habit was missed yesterday and isn't done yet |
 
@@ -338,11 +351,16 @@ without opening the app. Permissions: POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM, 
 
 ## 11. Pricing, trial, ads & limits
 
-- **Trial**: 14 days of everything, no card. Local installs start it at onboarding; signed-in
-  accounts get it from the `onUserCreated` function so it can't be extended by changing the clock.
-- **Premium**: **$20 / month** auto-renewing Google Play subscription via RevenueCat (localised
-  price shown from the store). RevenueCat webhook → `revenuecatWebhook` → `users/{uid}.plan`.
-- **Free tier** (one config in `src/domain/entitlements.ts`):
+- **Trial**: 14 days of everything, no card. Local installs start it at onboarding, once per
+  install (resetting data does not start another); signed-in accounts get it from the
+  `onUserCreated` function so it can't be extended by changing the clock.
+- **Premium**: one plan, AI included. **$19.99 / month** or **$159.99 / year** (save 33%,
+  preselected), auto-renewing Google Play subscriptions via RevenueCat (localised prices come from
+  the store). RevenueCat webhook → `revenuecatWebhook` → `users/{uid}.plan`.
+- **Paywall timing**: opens first at launch from the **7th distinct day of use**, at most once
+  every 3 days, never for Premium users or before onboarding (`shouldShowLaunchPaywall`).
+- **Free tier and Premium limits** (one config in `src/domain/entitlements.ts`, mirrored on the
+  server in `functions/src/plans.ts` for everything that costs money):
 
 | | Free | Premium |
 |---|---|---|
@@ -352,18 +370,47 @@ without opening the app. Permissions: POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM, 
 | Location reminders | 1 | Up to 95 |
 | Scheduled reminders | 3 | Unlimited |
 | Daily prayer | Composed on the phone (mood re-writes included) | AI-written daily (Gemini Nano on the phone or the cloud) + 2 rewrites |
+| AI coach (the panda) | – | 250 messages / month |
+| Cards from notes | – | 30 uploads / month (photo, PDF ≤ 5 pages, or text) |
+| Voice dictation → lesson | – | 150 / month |
 | Habit history (month view) | 3 months | Full |
 | Insights | Basic | Full |
 | Ads | Yes | None |
 | App lock, export, cloud sync | Included | Included |
 
 - **Ads**: AdMob banner only on list screens (Lessons, Goals, Insights) and at most one
-  interstitial per day after auto-planning the week. **Never** on the lock, prayer, check-in or
-  lesson screens. Non-personalised by default, PG content rating, UMP consent.
+  interstitial per day after auto-planning the week. **Never** on the lock, prayer, check-in,
+  coach or lesson screens. Non-personalised by default, PG content rating, UMP consent.
 - **Downgrade**: nothing is deleted. The user picks which 5 habits / 10 goals stay active; the rest
-  are *paused* (read-only) until they upgrade.
-- **Enforcement**: limits in store actions (client); the cloud AI quota on the server, because it
-  is the only limit that costs money (free plan: 0 cloud prayers).
+  are *paused* (read-only) until they upgrade. Study decks stay readable.
+- **Enforcement**: limits in store actions (client); every AI quota on the server (transaction per
+  request, refunded if generation fails), because those are the limits that cost money.
+
+### AI cost and margin (worst case: every quota used)
+
+Claude Haiku 4.5 at $1 / $5 per million input / output tokens. Gemini Nano prayers cost $0.
+
+| Feature (per Premium user per month) | Tokens per use | Cost per use | Uses | Cost |
+|---|---|---|---|---|
+| AI prayer (phones without Gemini Nano) | ~1.5K in + 0.5K out | ~$0.004 | 30 + 60 rewrites | $0.36 |
+| Coach | ~2.5K in (rules + 12 messages) + ~250 out | ~$0.004 | 250 | $0.94 |
+| Cards from notes | photo ~2K in, 5-page PDF ≤ ~15K in; ~2K out | ≤ $0.025 | 30 | $0.75 |
+| Voice dictation | ~1.2K in + 0.4K out | ~$0.003 | 150 | $0.48 |
+| Firebase (functions, Firestore) | | | | ~$0.02 |
+| **Total, worst case** | | | | **≈ $2.55** (typical ≈ $0.55) |
+
+| Per month | Monthly plan | Yearly plan |
+|---|---|---|
+| Price paid | $19.99 | $13.33 ($159.99 / 12) |
+| After 20% VAT (tax-inclusive price, worst common case) | $16.66 | $11.11 |
+| After Google Play 15% | $14.16 | $9.44 |
+| After RevenueCat 1% (above $2.5K/month revenue) | $14.02 | $9.35 |
+| **Profit, worst case** (every quota used) | **$11.47 = 57% of price** (82% of net) | **$6.80 = 51% of price** (73% of net) |
+| Profit, typical user | $13.47 = 67% | $8.80 = 66% |
+
+Without VAT (for example US sales, where tax is added on top) margins are higher. Switching the
+cloud model to Claude Haiku 5.5 ($0.10 / $0.50) would cut AI cost about tenfold, but it needs a
+quality check first.
 
 ## 12. Security & privacy
 
@@ -377,22 +424,28 @@ without opening the app. Permissions: POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM, 
   Trade-off: a forgotten passphrase means lost cloud data, and server-side AI would need the user to
   opt into sending decrypted summaries.
 
-## 13. Design system: Calm night
+## 13. Design system: Bamboo Night
 
-Dark-first, quiet surfaces, one strong accent per meaning. The light theme is its own set of steps,
-not an inversion. Colours were checked with a contrast/CVD validator.
+A panda's world after dark. Dark-first, quiet surfaces, one strong colour per meaning; the light
+theme ("rice paper") is its own set of steps. The genre is **character** (the panda leads), with
+an **atmosphere** moment for the prayer and **data** screens that always say what a number means.
 
 | Token | Dark | Light | Meaning |
 |---|---|---|---|
-| bg / surface / raised | `#0B0E1A` / `#121729` / `#1A2036` | `#F7F6F2` / `#FFFFFF` | ink night / warm paper |
-| text / muted | `#EEF0F8` / `#9AA3BF` | `#12152A` / `#5A6079` | ≥ 7:1 / ≥ 6:1 |
-| **teal** primary | `#2DD4BF` | `#0D9488` (marks) · `#0F766E` (buttons) | progress, done |
-| **amber** accent | `#F5B544` | `#B7791F` | streaks, rewards |
-| **violet** | `#8B7CF6` | `#6D5BD0` | prayer, purpose |
-| **coral** danger | `#F27474` | `#D14343` | missed, slips (always with an ✕ or icon) |
+| bg / surface / raised | `#0A0F0D` / `#121A17` / `#19231F` | `#F6F7F2` / `#FFFFFF` | ink night / rice paper |
+| text / muted | `#EEF3EF` / `#9DAEA5` | `#0E1A14` / `#55655C` | ≥ 7:1 / ≥ 6:1 |
+| **jade** primary | `#3FD68C` | `#16A266` (marks) · `#0E7F4F` (buttons) | done, good, progress |
+| primaryMuted | `#2A8A5F` | `#3E9670` | earlier-period chart marks (≥ 3:1) |
+| **ember** accent | `#FF9F45` | `#C2630F` | wins, streaks, Premium |
+| **moon** spirit | `#8FC8FF` | `#2F6FB0` | the prayer, the panda's magic |
+| **coral** danger | `#FF7A7A` | `#D14343` | a warning or a slip (always with an icon) |
 
-- **Type**: Fraunces for titles, prayers and affirmations; Inter for everything else; numbers in
-  the same sans (never serif) for readability.
+- **League metals** (`src/theme/league.ts`): Iron, Silver, Gold, Platinum, Diamond. The metal is
+  the one material the app owns. It appears only in a few places: the panda's armor, the
+  riveted (Iron) or polished frame on Today, the power bar, the league emblem and the active tab.
+- **Type**: Nunito only. Black for display and hero numbers, ExtraBold for titles, Medium for body
+  and long reading (the prayer), Medium Italic for quotes.
+- **Spacing**: one 4-point grid for every gap, padding and margin. **Radius**: rounded (8–28).
 - **Data viz rules**: rings and bars are meters on a same-ramp track; labels use text colours,
   never the mark colour; state is never colour-only (✓, ✕, "Rest"); charts have a text table twin.
 - **Motion**: ring fill, accordion with rotating chevron, spring bottom sheets, checkbox pop with
@@ -427,7 +480,9 @@ firestore.rules · firebase.json · eas.json · app.json
 
 ## 15. Testing & verification
 
-- **Unit tests (Jest, 79 tests)**: dates (leap years, DST, ISO weeks), rolling 7-day rings,
+- **Unit tests (Jest, 108 tests)**: progression (derived power, leagues, paths, panda moods),
+  pricing and the launch-paywall rule, coach lines, the AI service gate (Premium only, preview in
+  development, privacy-minimal coach context), decks and cards, notification backoff and copy, and: dates (leap years, DST, ISO weeks), rolling 7-day rings,
   per-habit stats and streaks, Previous/Now/Next selection, weekly distribution, spaced review,
   beginner mode, Goldilocks, number scaling, shuffle-bag and quote cycle, pricing limits and
   downgrade, needs analyzer, template prayer (incl. the privacy guarantee), reminder planner, store
@@ -456,7 +511,10 @@ firestore.rules · firebase.json · eas.json · app.json
       AI processing (summary sent to the prayer function, only on Premium phones without
       Gemini Nano), ads SDK.
 - [ ] "Contains ads" flag; ads never in sensitive flows; content rating questionnaire.
-- [ ] Subscription listing: $20 monthly base plan, clear price/renewal/cancel terms (on paywall).
+- [ ] Subscriptions: one product with a monthly base plan ($19.99) and a yearly base plan
+      ($159.99), no Play free-trial offer (the trial is in the app); terms on the paywall.
+- [ ] Permissions: camera and photos (notes to cards), microphone (dictation), each explained in
+      the moment it is used.
 - [ ] Privacy policy URL (`EXPO_PUBLIC_PRIVACY_URL`) and terms URL.
 - [ ] Target the SDK level EAS uses for SDK 57; signed AAB via `eas build -p android --profile production`.
 
@@ -470,3 +528,21 @@ firestore.rules · firebase.json · eas.json · app.json
 | 3 | Trial, subscription, paywall, free-tier limits, ads, downgrade | ✅ |
 | 4 | Geofences, spaced review, insights, cloud sync | ✅ (device QA pending) |
 | 5 | Home-screen widget, app shortcuts, Google sign-in, App Check, E2E encryption, Play release | 🔜 |
+
+## 18. Character & progression
+
+- **Power** (`src/domain/progression.ts`) is derived from the records every time, never stored:
+  habit done +10, check-in after a hard moment +15 (+5 even after a slip, honesty counts), lesson
+  written +20, each review stage +5, morning prayer +5, goal milestone +25, study card stage +2.
+  Un-checking a habit lowers it again; nothing can drift between devices.
+- **Leagues**: Iron 0 → Silver 500 → Gold 1,500 → Platinum 3,500 → Diamond 7,000. About two weeks
+  to Silver and six months to Diamond at three habits a day. Armor grows with the league: rivets
+  (Iron), shoulder plates (Silver), a gem (Gold), gauntlets and trim (Platinum), a crown and
+  facets (Diamond).
+- **Paths**: Warrior (discipline), Mage (insight), Monk (calm), Ranger (focus). Each has its own
+  gear, aura colour, voice (used by the coach and the panda's lines) and an ability per league.
+- **Moods**: ready, happy (something done), radiant (everything done), determined (missed
+  yesterday), resting (after a slip: kind, never shaming). Energy (the aura) is the last 7 days'
+  completion.
+- **Signature moment**: a new league opens the league-up screen (armor forging, new ability,
+  share). The last seen league is stored, so it shows once.

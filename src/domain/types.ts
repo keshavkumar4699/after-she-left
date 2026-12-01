@@ -247,3 +247,34 @@ export interface PlanState {
   /** Where the plan came from: local device clock or the server (webhook / auth trigger). */
   source: 'local' | 'server';
 }
+
+/* ----------------------------------------------------------------------------------------------
+ * Study cards (made from notes) and the panda coach
+ * --------------------------------------------------------------------------------------------*/
+
+export interface Deck {
+  id: ID;
+  title: string;
+  source: 'image' | 'pdf' | 'text';
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  deletedAt?: Timestamp | null;
+}
+
+export interface StudyCard {
+  id: ID;
+  deckId: ID;
+  front: string;
+  back: string;
+  review: ReviewState;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  deletedAt?: Timestamp | null;
+}
+
+export interface CoachMessage {
+  id: ID;
+  role: 'user' | 'assistant';
+  text: string;
+  at: Timestamp;
+}

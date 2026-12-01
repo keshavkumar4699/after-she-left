@@ -28,7 +28,7 @@ export function TextField({ label, helper, error, icon, maxLength, showCounter, 
   const [focused, setFocused] = useState(false);
   const borderColor = error ? colors.danger : focused ? colors.primary : colors.border;
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: 8 }}>
       {label ? (
         <Text variant="label" tone="muted">
           {label}
@@ -244,7 +244,7 @@ export function RadioGroup<T extends string>({
 }) {
   const { colors, radius } = useTheme();
   return (
-    <View accessibilityRole="radiogroup" style={{ gap: 10 }}>
+    <View accessibilityRole="radiogroup" style={{ gap: 12 }}>
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -298,8 +298,9 @@ export function RatingPills({
 }) {
   const { colors, radius } = useTheme();
   const strong = tone === 'danger' ? colors.danger : tone === 'accent' ? colors.accent : colors.primary;
+  const onStrong = tone === 'danger' ? colors.bg : tone === 'accent' ? colors.onAccent : colors.onPrimary;
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', gap: 8 }} accessibilityRole="adjustable" accessibilityValue={{ min: 1, max: 5, now: value }}>
         {[1, 2, 3, 4, 5].map((n) => {
           const on = n <= value;
@@ -322,7 +323,7 @@ export function RatingPills({
                 borderWidth: 1,
                 borderColor: on ? strong : colors.border,
               }}>
-              <Text variant="label" color={on ? '#0B0E1A' : colors.textMuted}>
+              <Text variant="label" color={on ? onStrong : colors.textMuted}>
                 {n}
               </Text>
             </PressableScale>
@@ -487,7 +488,7 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
   const { colors } = useTheme();
   return (
     <View style={{ gap: 8 }} accessibilityLabel={`Step ${current + 1} of ${steps.length}: ${steps[current]}`}>
-      <View style={{ flexDirection: 'row', gap: 6 }}>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
         {steps.map((s, i) => (
           <View
             key={s}
@@ -508,14 +509,14 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
 }
 
 const styles = StyleSheet.create({
-  field: { flexDirection: 'row', gap: 10, borderWidth: 1.5, paddingHorizontal: 14 },
+  field: { flexDirection: 'row', gap: 12, borderWidth: 1.5, paddingHorizontal: 16 },
   helperRow: { flexDirection: 'row', gap: 8 },
   segmented: { flexDirection: 'row', padding: 4, borderWidth: 1, position: 'relative' },
   segmentIndicator: { position: 'absolute', top: 4, left: 4, borderWidth: 1 },
-  segment: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  switch: { width: 50, height: 30, borderRadius: 15, padding: 3, justifyContent: 'center' },
+  segment: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  switch: { width: 50, height: 30, borderRadius: 15, padding: 4, justifyContent: 'center' },
   knob: { width: 24, height: 24, borderRadius: 12 },
-  radio: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderWidth: 1.5 },
+  radio: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderWidth: 1.5 },
   radioOuter: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   radioInner: { width: 10, height: 10, borderRadius: 5 },
   counter: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, alignSelf: 'flex-start', padding: 4 },

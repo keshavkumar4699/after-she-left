@@ -3,15 +3,18 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
 
-import { handleResult } from '@/components/Upsell';
+import { handleResult, requireAi } from '@/components/Upsell';
 import { formatTime, toDayKey, WEEKDAY_SHORT } from '@/domain/dates';
 import { REVIEW_INTERVALS } from '@/domain/review';
 import { MISTAKE_CATEGORIES, type MistakeCategory, type Severity, type TimeOfDay } from '@/domain/types';
+import { DictationSheet } from '@/features/ai/Dictation';
 import { CATEGORY_META } from '@/features/lessons/MistakeCard';
+import { aiErrorMessage, dictationToLesson } from '@/services/ai';
 import { EMOTIONS } from '@/store/defaults';
-import { useCircumstances } from '@/store/hooks';
+import { useCircumstances, useProgression } from '@/store/hooks';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
+import { SWATCHES } from '@/theme/tokens';
 import {
   Button,
   Card,
@@ -57,6 +60,32 @@ export default function MistakeWizard() {
   const [circIds, setCircIds] = useState<string[]>(existing?.circumstanceIds ?? []);
   const [newCirc, setNewCirc] = useState<{ name: string; days: number[]; time: TimeOfDay | null } | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [dictating, setDictating] = useState(false);
+  const [structuring, setStructuring] = useState(false);
+  const pandaName = useProgression().pandaName;
+
+  /** Voice → lesson: the panda fills every step; the user checks and edits before saving. */
+  const fromVoice = async (transcript: string) => {
+    setStructuring(true);
+    try {
+      const l = await dictationToLesson(transcript);
+      if (l.title) setTitle(l.title);
+      if (l.story) setStory(l.story);
+      if (l.why) setWhy(l.why);
+      if (l.ifCue) setIfCue(l.ifCue);
+      if (l.thenAction) setThenDo(l.thenAction);
+      if (l.dont) setDont(l.dont);
+      if (l.category) setCategory(l.category);
+      if (l.emotions.length) setEmotions(l.emotions.filter((e) => EMOTIONS.includes(e)));
+      setErrors({});
+      toast(`${pandaName} filled in your lesson. Check each step, then save.`, { icon: 'auto-fix' });
+    } catch (e) {
+      setStory(transcript);
+      toast(aiErrorMessage(e), { icon: 'alert-circle-outline' });
+    } finally {
+      setStructuring(false);
+    }
+  };
 
   const validate = (s: number) => {
     const e: Record<string, string> = {};
@@ -110,7 +139,7 @@ export default function MistakeWizard() {
     const result = addCircumstance({
       name: newCirc.name.trim(),
       icon: 'alert-circle-outline',
-      color: '#8B7CF6',
+      color: SWATCHES[1],
       schedule: newCirc.time ? { weekdays: newCirc.days, time: newCirc.time } : null,
       location: null,
       cooldownMin: 120,
@@ -121,7 +150,7 @@ export default function MistakeWizard() {
   };
 
   const footer = (
-    <View style={{ flexDirection: 'row', gap: 10 }}>
+    <View style={{ flexDirection: 'row', gap: 12 }}>
       {step > 0 ? <Button label="Back" variant="outline" onPress={() => setStep(step - 1)} style={{ flex: 1 }} fullWidth /> : null}
       {step < STEPS.length - 1 ? (
         <Button label="Next" iconRight="arrow-right" onPress={next} style={{ flex: 2 }} fullWidth />
@@ -140,6 +169,20 @@ export default function MistakeWizard() {
       <Animated.View key={step} entering={FadeInRight.duration(220)}>
         {step === 0 ? (
           <>
+            {!existing ? (
+              <Card variant="tonal" tone="spirit" style={{ marginBottom: 16 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                  <Icon name="microphone-outline" size={24} color={colors.spirit} />
+                  <View style={{ flex: 1 }}>
+                    <Text variant="bodyStrong">Say it instead</Text>
+                    <Text variant="caption" tone="muted">
+                      Tell {pandaName} what happened. You get the whole lesson filled in, ready to check.
+                    </Text>
+                  </View>
+                  <Button label="Speak" size="sm" variant="tonal" loading={structuring} onPress={() => requireAi('dictation') && setDictating(true)} />
+                </View>
+              </Card>
+            ) : null}
             <FormSection title="What happened?" description="Be honest and kind. This is for you only.">
               <TextField
                 label="Short title"
@@ -197,7 +240,7 @@ export default function MistakeWizard() {
             <FormSection
               title="Your if–then rule"
               description="Implementation intentions work: decide now what you'll do when the moment comes.">
-              <Card variant="tonal" tone="primary" padding={14}>
+              <Card variant="tonal" tone="primary" padding={16}>
                 <View style={{ gap: 12 }}>
                   <TextField label="If…" placeholder="I feel lonely late at night" value={ifCue} onChangeText={setIfCue} error={errors.ifCue} />
                   <TextField
@@ -289,7 +332,7 @@ export default function MistakeWizard() {
           <>
             <FormSection title="Ready to remember">
               <Card>
-                <View style={{ gap: 10 }}>
+                <View style={{ gap: 12 }}>
                   <Text variant="h3">{title || 'Untitled'}</Text>
                   <Text variant="body">
                     If {ifCue || '…'}, then {thenDo || '…'}.
@@ -309,7 +352,7 @@ export default function MistakeWizard() {
               </Card>
             </FormSection>
             <FormSection title="How we'll help you remember">
-              <View style={{ gap: 10 }}>
+              <View style={{ gap: 12 }}>
                 <Line icon="cards-outline" text={`Spaced review on days ${REVIEW_INTERVALS.join(', ')}. Lessons that stick come back less often.`} />
                 <Line icon="bell-ring-outline" text="Reminders when a linked circumstance comes up (time or place)." />
                 <Line icon="hands-pray" text="It shapes your daily prayer and its “not today” list." />
@@ -319,6 +362,14 @@ export default function MistakeWizard() {
           </>
         ) : null}
       </Animated.View>
+      <DictationSheet
+        visible={dictating}
+        onClose={() => setDictating(false)}
+        title="What happened?"
+        hint="Say what happened, why you think it happened, and what you want to do next time."
+        doneLabel="Make my lesson"
+        onDone={fromVoice}
+      />
     </Screen>
   );
 }

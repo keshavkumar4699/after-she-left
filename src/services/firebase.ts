@@ -116,6 +116,9 @@ export function authErrorMessage(error: unknown): string {
     'auth/wrong-password': 'Email or password is incorrect.',
     'auth/network-request-failed': 'No connection. Your data is safe on this device.',
     'auth/too-many-requests': 'Too many attempts. Please wait a minute.',
+    'auth/missing-password': 'Enter your password.',
+    'auth/user-disabled': 'This account has been turned off. Contact support if that seems wrong.',
   };
-  return map[code] ?? (error instanceof Error ? error.message : 'Something went wrong.');
+  // Never show raw SDK codes ("Firebase: Error (auth/…)") to people.
+  return map[code] ?? 'That did not work. Check your connection and try again.';
 }

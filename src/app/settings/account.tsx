@@ -30,7 +30,7 @@ export default function AccountSettings() {
       <Screen back title="Account & sync">
         <View style={{ gap: 16 }}>
           <Banner
-            tone="violet"
+            tone="spirit"
             icon="cellphone-check"
             title="Everything is saved on this phone"
             message="Cloud sync is not configured in this build. Your data is stored on this device and works fully offline."
@@ -96,7 +96,7 @@ export default function AccountSettings() {
               }
             }}
           />
-          <Card padding={6}>
+          <Card padding={8}>
             <ListItem icon="logout" title="Sign out" subtitle="Your data stays on this phone" onPress={() => signOut()} />
             <ListItem icon="account-remove-outline" title="Delete account" subtitle="Erase your cloud data permanently" destructive onPress={() => setConfirmDelete(true)} />
           </Card>

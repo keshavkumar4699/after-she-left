@@ -7,12 +7,14 @@ import { addDays, isoWeekKey, toDayKey } from '@/domain/dates';
 import { checkLimit, downgradeSelection, effectiveTier, limitsFor, newTrialPlan, type LimitKey } from '@/domain/entitlements';
 import { distributeWeek, logId } from '@/domain/planner';
 import { drawQuote, type Quote, type QuoteTheme } from '@/domain/quotes';
+import type { LeagueId } from '@/domain/progression';
 import { mulberry32, newId } from '@/domain/random';
 import { applyRelapse, applyReview, initialReview } from '@/domain/review';
 import type {
   Checkin,
   CheckinOutcome,
   Circumstance,
+  CoachMessage,
   DayKey,
   Difficulty,
   Goal,
@@ -23,6 +25,7 @@ import type {
   Mood,
   PlanState,
   Prayer,
+  StudyCard,
 } from '@/domain/types';
 import { QUOTES } from '@/content/quotes';
 import { defaultSettings, initialData } from './defaults';
@@ -35,6 +38,10 @@ export interface Actions {
   updateSettings: (patch: Partial<Settings>) => void;
   completeOnboarding: (input: Partial<Settings>) => void;
   setPlan: (plan: Partial<PlanState>) => void;
+  // engagement & progression
+  recordOpen: () => void;
+  markLaunchPaywallShown: () => void;
+  markLeagueSeen: (league: LeagueId) => void;
   // habits
   addHabit: (input: Input<Habit>) => ActionResult;
   updateHabit: (id: ID, patch: Partial<Habit>) => void;
@@ -69,6 +76,14 @@ export interface Actions {
   nextQuote: (theme?: QuoteTheme) => Quote;
   recordAiUse: (regenerate: boolean) => void;
   aiAllowance: (regenerate: boolean) => { ok: boolean; remaining: number };
+  // study cards & coach (Premium AI)
+  addDeck: (input: { title: string; source: 'image' | 'pdf' | 'text'; cards: { front: string; back: string }[] }) => ID;
+  deleteDeck: (id: ID) => void;
+  deleteCard: (id: ID) => void;
+  reviewCard: (id: ID, result: 'remembered' | 'forgot') => void;
+  addCoachMessage: (role: CoachMessage['role'], text: string) => void;
+  clearCoach: () => void;
+  setAiRemaining: (feature: 'coach' | 'cards' | 'dictation', remaining: number) => void;
   // pricing
   applyDowngrade: (keep: { habitIds: ID[]; goalIds: ID[] }) => void;
   resumePaused: () => void;
@@ -106,10 +121,29 @@ export const useStore = create<AppState>()(
       completeOnboarding: (input) =>
         set((s) => ({
           settings: { ...s.settings, ...input, onboarded: true, beginnerStartedOn: today() },
-          // The trial starts when the user starts using the app. A server plan (if signed in) overrides it.
-          plan: s.plan.source === 'server' ? s.plan : newTrialPlan(now()),
+          // The trial starts when the user starts using the app, once per install (resetting data
+          // doesn't start another). A server plan (if signed in) overrides it.
+          plan: s.plan.source === 'server' || s.engagement.trialStarted ? s.plan : newTrialPlan(now()),
+          engagement: { ...s.engagement, trialStarted: true },
         })),
       setPlan: (plan) => set((s) => ({ plan: { ...s.plan, ...plan } })),
+
+      /* ------------------------------------------------------------------ engagement & progression */
+      recordOpen: () =>
+        set((s) => {
+          const day = today();
+          if (s.engagement.lastOpenDay === day) return s;
+          return {
+            engagement: {
+              ...s.engagement,
+              firstOpenDay: s.engagement.firstOpenDay ?? day,
+              lastOpenDay: day,
+              openDays: s.engagement.openDays + 1,
+            },
+          };
+        }),
+      markLaunchPaywallShown: () => set((s) => ({ engagement: { ...s.engagement, launchPaywallDay: today() } })),
+      markLeagueSeen: (league) => set((s) => ({ progression: { ...s.progression, lastSeenLeague: league } })),
 
       /* ------------------------------------------------------------------ habits */
       addHabit: (input) => {
@@ -348,6 +382,49 @@ export const useStore = create<AppState>()(
             : { usage: { ...s.usage, aiWeek: week, aiPrayersThisWeek: (s.usage.aiWeek === week ? s.usage.aiPrayersThisWeek : 0) + 1 } };
         }),
 
+      /* ------------------------------------------------------------------ study cards & coach */
+      addDeck: ({ title, source, cards }) => {
+        const deckId = newId('d_');
+        const t = now();
+        const day = today();
+        const made: Record<ID, StudyCard> = {};
+        for (const c of cards) {
+          const id = newId('s_');
+          made[id] = { id, deckId, front: c.front, back: c.back, review: initialReview(day), createdAt: t, updatedAt: t };
+        }
+        set((s) => ({
+          decks: { ...s.decks, [deckId]: { id: deckId, title, source, createdAt: t, updatedAt: t } },
+          cards: { ...s.cards, ...made },
+        }));
+        return deckId;
+      },
+      deleteDeck: (id) => {
+        const t = now();
+        set((s) => {
+          if (!s.decks[id]) return s;
+          const cards = { ...s.cards };
+          for (const c of Object.values(cards)) if (c.deckId === id && !c.deletedAt) cards[c.id] = { ...c, deletedAt: t, updatedAt: t };
+          return { decks: { ...s.decks, [id]: { ...s.decks[id], deletedAt: t, updatedAt: t } }, cards };
+        });
+      },
+      deleteCard: (id) =>
+        set((s) => (s.cards[id] ? { cards: { ...s.cards, [id]: { ...s.cards[id], deletedAt: now(), updatedAt: now() } } } : s)),
+      reviewCard: (id, result) =>
+        set((s) => {
+          const c = s.cards[id];
+          if (!c) return s;
+          return { cards: { ...s.cards, [id]: { ...c, review: applyReview(c.review, result, today()), updatedAt: now() } } };
+        }),
+      addCoachMessage: (role, text) =>
+        set((s) => ({ coach: [...s.coach, { id: newId('cm_'), role, text, at: now() }].slice(-60) })),
+      clearCoach: () => set({ coach: [] }),
+      setAiRemaining: (feature, remaining) =>
+        set((s) => {
+          const month = today().slice(0, 7);
+          const base = s.usage.aiRemaining?.month === month ? s.usage.aiRemaining : { month, coach: null, cards: null, dictation: null };
+          return { usage: { ...s.usage, aiRemaining: { ...base, [feature]: remaining } } };
+        }),
+
       /* ------------------------------------------------------------------ pricing */
       applyDowngrade: ({ habitIds, goalIds }) => {
         const s = get();
@@ -387,7 +464,14 @@ export const useStore = create<AppState>()(
         }),
       setSyncMeta: (patch) => set((s) => ({ sync: { ...s.sync, ...patch } })),
       loadDemo: (demo) => set((s) => ({ ...s, ...demo, settings: { ...s.settings, ...(demo.settings ?? {}), onboarded: true } })),
-      resetAll: () => set({ ...initialData(), settings: { ...defaultSettings(), onboarded: false } }),
+      // Keeps the plan and install engagement: resetting data is not a way to restart the trial.
+      resetAll: () =>
+        set((s) => ({
+          ...initialData(),
+          settings: { ...defaultSettings(), onboarded: false, installSeed: s.settings.installSeed },
+          plan: s.plan,
+          engagement: s.engagement,
+        })),
     }),
     {
       name: 'after-she-left/v1',
@@ -402,8 +486,12 @@ export const useStore = create<AppState>()(
         return {
           ...current,
           ...p,
-          // New settings keys added in later versions get their defaults.
+          // New keys added in later versions (also inside nested objects) get their defaults.
           settings: { ...current.settings, ...(p.settings ?? {}), reminders: { ...current.settings.reminders, ...(p.settings?.reminders ?? {}) } },
+          usage: { ...current.usage, ...(p.usage ?? {}) },
+          // Installs from before engagement tracking already used their trial if they onboarded.
+          engagement: { ...current.engagement, ...(p.engagement ?? { trialStarted: !!p.settings?.onboarded }) },
+          progression: { ...current.progression, ...(p.progression ?? {}) },
         };
       },
       onRehydrateStorage: () => () => {

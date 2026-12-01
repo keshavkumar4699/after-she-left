@@ -21,6 +21,49 @@ export const AI_LIMITS: Record<'free' | 'premium', { perWeek: number; regenPerDa
   premium: { perWeek: 7, regenPerDay: 2 },
 };
 
+/**
+ * Premium AI, monthly fair-use limits. Sized so the heaviest possible user still leaves at least
+ * 50% margin on the yearly plan in a 20% VAT country (see BLUEPRINT "AI cost and margin").
+ */
+export type AiFeature = 'coach' | 'cards' | 'dictation';
+export const AI_MONTHLY: Record<AiFeature, number> = { coach: 250, cards: 30, dictation: 150 };
+
+export function aiMonthlyLimit(tier: Tier, feature: AiFeature): number {
+  return tier === 'free' ? 0 : AI_MONTHLY[feature];
+}
+
+export interface AiUsage {
+  month?: string;
+  coach?: number;
+  cards?: number;
+  dictation?: number;
+}
+
+/** `YYYY-MM` in UTC: the quota month. */
+export function monthKey(now: number): string {
+  return new Date(now).toISOString().slice(0, 7);
+}
+
+/**
+ * Decide one AI request against the month's quota. A new month starts every counter at zero
+ * (all three are written, so last month's counts can never leak through a merge).
+ */
+export function nextAiUsage(
+  usage: AiUsage | undefined,
+  feature: AiFeature,
+  month: string,
+  limit: number,
+): { ok: true; next: Required<AiUsage>; remaining: number } | { ok: false; reason: 'premium' | 'quota' } {
+  if (limit <= 0) return { ok: false, reason: 'premium' };
+  const current: Required<AiUsage> =
+    usage?.month === month
+      ? { month, coach: usage.coach ?? 0, cards: usage.cards ?? 0, dictation: usage.dictation ?? 0 }
+      : { month, coach: 0, cards: 0, dictation: 0 };
+  if (current[feature] >= limit) return { ok: false, reason: 'quota' };
+  const next = { ...current, [feature]: current[feature] + 1 };
+  return { ok: true, next, remaining: limit - next[feature] };
+}
+
 export function effectiveTier(plan: ServerPlan | undefined, now: number, accountCreatedAt?: number): Tier {
   if (plan?.premiumUntil && plan.premiumUntil > now) return 'premium';
   const trialEnds = plan?.trialEndsAt ?? (accountCreatedAt ? accountCreatedAt + TRIAL_DAYS * DAY_MS : 0);

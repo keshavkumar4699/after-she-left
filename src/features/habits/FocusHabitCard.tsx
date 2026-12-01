@@ -101,14 +101,14 @@ export function FocusHabitCard({
         {stats.streak > 0 ? <StreakBadge count={stats.streak} /> : null}
         {onClose ? <IconButton icon="close" label="Close" size={30} onPress={onClose} /> : null}
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         <Avatar emoji={habit.emoji} color={habit.color} size={52} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="h3" numberOfLines={1}>
             {habit.name}
           </Text>
           {habit.identity ? (
-            <Text variant="serifItalic" tone="muted" numberOfLines={2} style={{ fontSize: 14, lineHeight: 20 }}>
+            <Text variant="quote" tone="muted" numberOfLines={2} style={{ fontSize: 14, lineHeight: 20 }}>
               {habit.identity}
             </Text>
           ) : (
@@ -188,7 +188,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 function Line({ icon, text }: { icon: 'link-variant' | 'map-marker-outline' | 'gift-outline' | 'headphones'; text: string }) {
   const { colors } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+    <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
       <Icon name={icon} size={18} color={colors.textMuted} />
       <Text variant="body" style={{ flex: 1 }}>
         {text}
@@ -198,7 +198,7 @@ function Line({ icon, text }: { icon: 'link-variant' | 'map-marker-outline' | 'g
 }
 
 const styles = StyleSheet.create({
-  role: { paddingHorizontal: 10, paddingVertical: 4 },
+  role: { paddingHorizontal: 12, paddingVertical: 4 },
   stats: { flexDirection: 'row', gap: 8 },
-  stat: { flex: 1, alignItems: 'center', paddingVertical: 10, gap: 2 },
+  stat: { flex: 1, alignItems: 'center', paddingVertical: 12, gap: 2 },
 });

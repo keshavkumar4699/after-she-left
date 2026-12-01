@@ -33,12 +33,12 @@ export function SeverityMeter({ value }: { value: number }) {
 }
 
 export function MistakeCard({ mistake, circumstances }: { mistake: Mistake; circumstances: Circumstance[] }) {
-  const { colors } = useTheme();
+  const { colors, fonts } = useTheme();
   const meta = CATEGORY_META[mistake.category];
   const linked = circumstances.filter((c) => mistake.circumstanceIds.includes(c.id));
   return (
     <Card onPress={() => router.push(`/mistake/${mistake.id}`)} accessibilityLabel={`Lesson: ${mistake.title}`} style={mistake.paused ? { opacity: 0.6 } : undefined}>
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Icon name={meta.icon} size={16} color={colors.textMuted} />
           <Text variant="caption" tone="muted" style={{ flex: 1 }}>
@@ -50,7 +50,7 @@ export function MistakeCard({ mistake, circumstances }: { mistake: Mistake; circ
         </View>
         <Text variant="h3">{mistake.title}</Text>
         <View style={[styles.rule, { backgroundColor: colors.primarySoft }]}>
-          <Text variant="caption" tone="primary" style={{ fontFamily: 'Inter_700Bold' }}>
+          <Text variant="caption" tone="primary" style={{ fontFamily: fonts.bold }}>
             IF – THEN
           </Text>
           <Text variant="body" numberOfLines={3}>
@@ -78,6 +78,6 @@ const styles = StyleSheet.create({
   severity: { flexDirection: 'row', alignItems: 'flex-end', gap: 2 },
   bar: { width: 4, borderRadius: 2 },
   rule: { borderRadius: 12, padding: 12, gap: 4 },
-  circ: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: 160 },
+  circ: { flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: 160 },
   dot: { width: 8, height: 8, borderRadius: 4 },
 });

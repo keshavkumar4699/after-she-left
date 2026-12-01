@@ -60,7 +60,7 @@ function RemoveAds() {
 }
 
 const styles = StyleSheet.create({
-  native: { alignItems: 'center', gap: 6, marginVertical: 8 },
+  native: { alignItems: 'center', gap: 8, marginVertical: 8 },
   placeholder: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderWidth: 1, marginVertical: 8 },
   adTag: { borderWidth: 1, borderRadius: 4, paddingHorizontal: 4 },
   remove: { flexDirection: 'row', alignItems: 'center', gap: 4 },

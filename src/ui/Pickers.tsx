@@ -43,7 +43,7 @@ function FieldButton({
 }) {
   const { colors, radius } = useTheme();
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: 8 }}>
       {label ? (
         <Text variant="label" tone="muted">
           {label}
@@ -160,7 +160,7 @@ export function DateField({
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: 8 }}>
       <FieldButton
         label={label}
         value={value ? formatDay(value, { withYear: true, withWeekday: true }) : undefined}
@@ -381,11 +381,11 @@ export function TimeField({
 }
 
 const styles = StyleSheet.create({
-  field: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 14, borderWidth: 1.5 },
+  field: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingHorizontal: 16, borderWidth: 1.5 },
   option: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
   calHeader: { flexDirection: 'row', alignItems: 'center', gap: 2, marginBottom: 4 },
   row: { flexDirection: 'row' },
-  cell: { flex: 1, alignItems: 'center', paddingVertical: 3 },
+  cell: { flex: 1, alignItems: 'center', paddingVertical: 4 },
   day: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   timeCell: { width: '22%', height: 40, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },

@@ -2,9 +2,9 @@ import Anthropic from '@anthropic-ai/sdk';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
-import { defineSecret } from 'firebase-functions/params';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 
+import { ANTHROPIC_API_KEY, CLOUD_MODEL } from './ai/common';
 import { aiLimits, effectiveTier, isPlausibleDay, isoWeekKey, type ServerPlan } from './plans';
 import {
   GenerateRequestSchema,
@@ -14,13 +14,11 @@ import {
   type PrayerContext,
 } from './schema';
 
-export const ANTHROPIC_API_KEY = defineSecret('ANTHROPIC_API_KEY');
-
 /**
  * Cloud fallback for Premium phones that can't run Gemini Nano on-device. Haiku is fast and
  * cheap (about $0.003–0.005 per prayer) and supports structured outputs.
  */
-const MODEL = 'claude-haiku-4-5';
+const MODEL = CLOUD_MODEL;
 
 /** Stable system prompt (kept byte-identical between calls). */
 const SYSTEM_PROMPT = `You write a short daily prayer for one person, in their own voice.

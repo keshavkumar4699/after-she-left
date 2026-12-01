@@ -5,6 +5,7 @@ import { create } from 'zustand';
 import { beginnerStatus } from '@/domain/coaching';
 import { toDayKey } from '@/domain/dates';
 import { effectiveTier, limitsFor, trialDaysLeft } from '@/domain/entitlements';
+import { leagueFor, pandaLine, pandaState, PATHS, powerBreakdown } from '@/domain/progression';
 import type { Habit } from '@/domain/types';
 import { useStore } from './useStore';
 
@@ -54,7 +55,7 @@ export function usePlanInfo() {
 /* Collections (memoised arrays without deleted rows)                                         */
 /* ------------------------------------------------------------------------------------------ */
 
-function useLive<K extends 'habits' | 'mistakes' | 'circumstances' | 'checkins' | 'goals' | 'habitLogs' | 'prayers'>(key: K) {
+function useLive<K extends 'habits' | 'mistakes' | 'circumstances' | 'checkins' | 'goals' | 'habitLogs' | 'prayers' | 'decks' | 'cards'>(key: K) {
   const record = useStore((s) => s[key]);
   return useMemo(
     () => Object.values(record as Record<string, { deletedAt?: number | null }>).filter((x) => !x.deletedAt),
@@ -69,6 +70,8 @@ export const useCircumstances = () => useLive('circumstances');
 export const useCheckins = () => useLive('checkins');
 export const useGoals = () => useLive('goals');
 export const usePrayers = () => useLive('prayers');
+export const useDecks = () => useLive('decks');
+export const useCards = () => useLive('cards');
 
 export function useActiveHabits(): Habit[] {
   const habits = useHabits();
@@ -83,4 +86,34 @@ export function useBeginner() {
     () => beginnerStatus(settings.beginnerMode, settings.beginnerStartedOn, logs, today),
     [settings.beginnerMode, settings.beginnerStartedOn, logs, today],
   );
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Progression: power, league, the panda's mood                                               */
+/* ------------------------------------------------------------------------------------------ */
+
+export function useProgression() {
+  const logs = useHabitLogs();
+  const checkins = useCheckins();
+  const mistakes = useMistakes();
+  const prayers = usePrayers();
+  const goals = useGoals();
+  const cards = useCards();
+  const path = useStore((s) => s.settings.path);
+  const pandaName = useStore((s) => s.settings.pandaName);
+  const today = useToday();
+  return useMemo(() => {
+    const power = powerBreakdown({ logs, checkins, mistakes, prayers, goals, cardStages: cards.map((c) => c.review.stage) });
+    const status = leagueFor(power.total);
+    const panda = pandaState({ logs, checkins, today });
+    return {
+      power,
+      ...status,
+      panda,
+      path,
+      pathInfo: path ? PATHS[path] : null,
+      pandaName: pandaName || 'Bao',
+      line: pandaLine(panda.mood, path, today),
+    };
+  }, [logs, checkins, mistakes, prayers, goals, cards, path, pandaName, today]);
 }

@@ -4,8 +4,9 @@ import { View } from 'react-native';
 
 import { difficultySuggestion, scaleNumbers } from '@/domain/coaching';
 import { diffDays, formatDay } from '@/domain/dates';
-import { dueLessons } from '@/domain/review';
+import { dueCards, dueLessons } from '@/domain/review';
 import type { Circumstance, Goal, Habit, HabitLog, Mistake } from '@/domain/types';
+import { useCards } from '@/store/hooks';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Badge, Button, Card, Chip, Icon, ProgressBar, SectionHeader, Text, toast } from '@/ui';
@@ -30,10 +31,10 @@ export function GoldilocksCard({ habits, logs, today }: { habits: Habit[]; logs:
   const nextFull = scaleNumbers(habit.full || habit.twoMinute, up ? 1.1 : 0.8);
 
   return (
-    <Card variant="tonal" tone={up ? 'accent' : 'violet'}>
-      <View style={{ gap: 10 }}>
+    <Card variant="tonal" tone={up ? 'accent' : 'spirit'}>
+      <View style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Icon name={up ? 'trending-up' : 'feather'} size={20} color={up ? colors.accent : colors.violet} />
+          <Icon name={up ? 'trending-up' : 'feather'} size={20} color={up ? colors.accent : colors.spirit} />
           <Text variant="overline" tone="muted">
             {up ? 'Level up' : 'Make it easier'} · Goldilocks rule
           </Text>
@@ -82,25 +83,27 @@ export function LessonsToday({
   today: string;
 }) {
   const { colors } = useTheme();
+  const cards = useCards();
   const due = dueLessons(mistakes, today);
+  const dueCardCount = dueCards(cards, today).length;
   const lesson =
     mistakes.find((m) => m.status === 'active' && !m.paused && m.circumstanceIds.some((id) => circumstancesToday.some((c) => c.id === id))) ??
     mistakes.find((m) => m.status === 'active' && !m.paused);
-  if (!lesson && due.length === 0) return null;
+  if (!lesson && due.length === 0 && dueCardCount === 0) return null;
   return (
     <View>
       <SectionHeader title="Lessons for today" action="All lessons" onAction={() => router.push('/lessons')} />
       <Card>
         <View style={{ gap: 12 }}>
           {circumstancesToday.length > 0 ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {circumstancesToday.map((c) => (
                 <Chip key={c.id} label={c.name} size="sm" dotColor={c.color} onPress={() => router.push(`/checkin?circumstance=${c.id}`)} />
               ))}
             </View>
           ) : null}
           {lesson ? (
-            <View style={{ gap: 6 }}>
+            <View style={{ gap: 8 }}>
               <Text variant="overline" tone="muted">
                 If – then
               </Text>
@@ -112,16 +115,20 @@ export function LessonsToday({
               </Text>
             </View>
           ) : null}
-          {due.length > 0 ? (
+          {due.length + dueCardCount > 0 ? (
             <Button
-              label={`Review ${due.length} lesson${due.length > 1 ? 's' : ''}`}
+              label={
+                dueCardCount
+                  ? `Review ${due.length + dueCardCount} (${due.length} lesson${due.length === 1 ? '' : 's'}, ${dueCardCount} card${dueCardCount === 1 ? '' : 's'})`
+                  : `Review ${due.length} lesson${due.length > 1 ? 's' : ''}`
+              }
               icon="cards-outline"
               variant="tonal"
               size="sm"
               onPress={() => router.push('/review')}
             />
           ) : (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Icon name="check-circle-outline" size={16} color={colors.primary} />
               <Text variant="caption" tone="muted">
                 No reviews due today
@@ -140,18 +147,18 @@ export function GoalAffirmation({ goal, today }: { goal: Goal; today: string }) 
   const days = diffDays(today, goal.targetDate);
   return (
     <Card variant="hero" padding={20} onPress={() => router.push(`/goal/${goal.id}`)} accessibilityLabel={`Goal: ${goal.title}`}>
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text variant="overline" tone="muted">
             Already achieved
           </Text>
           <Badge label={days >= 0 ? `${formatDay(goal.targetDate, { withYear: true })} · ${days} days` : 'Target date passed'} tone="neutral" icon="calendar-star" />
         </View>
-        <Text variant="serif" style={{ fontSize: 20, lineHeight: 29 }}>
+        <Text variant="reading" style={{ fontSize: 20, lineHeight: 29 }}>
           “{goal.affirmation || goal.title}”
         </Text>
         {goal.milestones.length > 0 ? (
-          <View style={{ gap: 6 }}>
+          <View style={{ gap: 8 }}>
             <ProgressBar progress={done / goal.milestones.length} />
             <Text variant="caption" tone="muted">
               {done} of {goal.milestones.length} milestones

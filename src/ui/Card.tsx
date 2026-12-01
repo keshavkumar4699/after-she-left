@@ -6,7 +6,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { PressableScale } from './PressableScale';
 
 export type CardVariant = 'filled' | 'outlined' | 'tonal' | 'hero' | 'prayer' | 'sunken';
-export type CardTone = 'primary' | 'accent' | 'violet' | 'danger';
+export type CardTone = 'primary' | 'accent' | 'spirit' | 'danger';
 
 export interface CardProps {
   children: ReactNode;
@@ -34,13 +34,13 @@ export function Card({
   const toneSoft: Record<CardTone, string> = {
     primary: colors.primarySoft,
     accent: colors.accentSoft,
-    violet: colors.violetSoft,
+    spirit: colors.spiritSoft,
     danger: colors.dangerSoft,
   };
   const toneStrong: Record<CardTone, string> = {
     primary: colors.primary,
     accent: colors.accent,
-    violet: colors.violet,
+    spirit: colors.spirit,
     danger: colors.danger,
   };
 

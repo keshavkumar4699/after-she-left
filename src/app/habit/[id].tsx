@@ -114,7 +114,7 @@ export default function HabitEditor() {
       title={isNew ? 'New habit' : 'Habit'}
       footer={<Button label={isNew ? 'Create habit' : 'Save'} icon="check" fullWidth onPress={save} />}>
       {existing && stats ? (
-        <Card variant="hero" padding={18} style={{ marginBottom: 24 }}>
+        <Card variant="hero" padding={20} style={{ marginBottom: 24 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
             <ProgressRing progress={stats.ratio7} size={72} stroke={7} accessibilityLabel={`Last 7 days ${stats.done7} of ${stats.planned7}`}>
               <Text variant="bodyStrong">
@@ -128,7 +128,7 @@ export default function HabitEditor() {
               <Text variant="caption" tone="muted">
                 Last 7 days · level {existing.level} · {stats.totalDone} done in total
               </Text>
-              <View style={{ flexDirection: 'row', gap: 6 }}>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
                 <StreakBadge count={stats.streak} />
                 <Text variant="caption" tone="muted">
                   best {stats.bestStreak}
@@ -141,7 +141,7 @@ export default function HabitEditor() {
 
       {suggestion && suggestion.kind !== 'keep' ? (
         <View style={{ marginBottom: 20 }}>
-          <Banner tone={suggestion.kind === 'level-up' ? 'accent' : 'violet'} icon={suggestion.kind === 'level-up' ? 'trending-up' : 'feather'} title={suggestion.kind === 'level-up' ? 'Ready for a little more' : 'Make it smaller'} message={suggestion.message} />
+          <Banner tone={suggestion.kind === 'level-up' ? 'accent' : 'spirit'} icon={suggestion.kind === 'level-up' ? 'trending-up' : 'feather'} title={suggestion.kind === 'level-up' ? 'Ready for a little more' : 'Make it smaller'} message={suggestion.message} />
         </View>
       ) : null}
 
@@ -156,7 +156,7 @@ export default function HabitEditor() {
       ) : null}
 
       <FormSection title="The habit">
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
           <Avatar emoji={draft.emoji} color={draft.color} size={56} />
           <View style={{ flex: 1 }}>
             <TextField label="Name" placeholder="e.g. Gym" value={draft.name} onChangeText={(v) => set('name', v)} error={error} />
@@ -203,8 +203,8 @@ export default function HabitEditor() {
       </FormSection>
 
       <FormSection title="Make it obvious" description="Implementation intention: decide when and where, and you are 2–3× more likely to follow through.">
-        <Card variant="sunken" padding={14}>
-          <View style={{ gap: 10 }}>
+        <Card variant="sunken" padding={16}>
+          <View style={{ gap: 12 }}>
             <TextField label="I will…" placeholder="train" value={draft.intention.behavior} onChangeText={(v) => set('intention', { ...draft.intention, behavior: v })} />
             <TextField label="When" placeholder="before work" value={draft.intention.when} onChangeText={(v) => set('intention', { ...draft.intention, when: v })} />
             <TextField label="Where" placeholder="the gym near home" value={draft.intention.where} onChangeText={(v) => set('intention', { ...draft.intention, where: v })} />

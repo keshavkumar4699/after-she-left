@@ -20,14 +20,14 @@ export function Badge({
   icon,
 }: {
   label: string;
-  tone?: 'primary' | 'accent' | 'violet' | 'danger' | 'neutral';
+  tone?: 'primary' | 'accent' | 'spirit' | 'danger' | 'neutral';
   icon?: IconName;
 }) {
   const { colors, radius } = useTheme();
   const map = {
     primary: [colors.primarySoft, colors.primaryStrong],
     accent: [colors.accentSoft, colors.accent],
-    violet: [colors.violetSoft, colors.violet],
+    spirit: [colors.spiritSoft, colors.spirit],
     danger: [colors.dangerSoft, colors.danger],
     neutral: [colors.surfaceRaised, colors.textMuted],
   } as const;
@@ -177,11 +177,11 @@ export function EmptyState({
   message: string;
   action?: string;
   onAction?: () => void;
-  tone?: 'primary' | 'violet' | 'accent';
+  tone?: 'primary' | 'spirit' | 'accent';
 }) {
   const { colors } = useTheme();
-  const soft = tone === 'violet' ? colors.violetSoft : tone === 'accent' ? colors.accentSoft : colors.primarySoft;
-  const strong = tone === 'violet' ? colors.violet : tone === 'accent' ? colors.accent : colors.primary;
+  const soft = tone === 'spirit' ? colors.spiritSoft : tone === 'accent' ? colors.accentSoft : colors.primarySoft;
+  const strong = tone === 'spirit' ? colors.spirit : tone === 'accent' ? colors.accent : colors.primary;
   return (
     <View style={styles.empty}>
       <View style={[styles.emptyIcon, { backgroundColor: soft }]}>
@@ -217,7 +217,7 @@ export function Banner({
   onAction,
   onClose,
 }: {
-  tone?: 'primary' | 'accent' | 'violet' | 'danger';
+  tone?: 'primary' | 'accent' | 'spirit' | 'danger';
   icon: IconName;
   title: string;
   message?: string;
@@ -226,8 +226,8 @@ export function Banner({
   onClose?: () => void;
 }) {
   const { colors, radius } = useTheme();
-  const soft = { primary: colors.primarySoft, accent: colors.accentSoft, violet: colors.violetSoft, danger: colors.dangerSoft }[tone];
-  const strong = { primary: colors.primary, accent: colors.accent, violet: colors.violet, danger: colors.danger }[tone];
+  const soft = { primary: colors.primarySoft, accent: colors.accentSoft, spirit: colors.spiritSoft, danger: colors.dangerSoft }[tone];
+  const strong = { primary: colors.primary, accent: colors.accent, spirit: colors.spirit, danger: colors.danger }[tone];
   return (
     <View style={[styles.banner, { backgroundColor: soft, borderRadius: radius.lg }]} accessibilityRole="alert">
       <Icon name={icon} size={22} color={strong} />
@@ -239,7 +239,7 @@ export function Banner({
           </Text>
         ) : null}
         {action ? (
-          <PressableScale onPress={onAction} accessibilityRole="button" style={{ marginTop: 6, alignSelf: 'flex-start' }} hitSlop={8}>
+          <PressableScale onPress={onAction} accessibilityRole="button" style={{ marginTop: 8, alignSelf: 'flex-start' }} hitSlop={8}>
             <Text variant="label" tone="primary">
               {action}
             </Text>
@@ -269,11 +269,11 @@ export function StreakBadge({ count, label = 'streak' }: { count: number; label?
 }
 
 const styles = StyleSheet.create({
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, alignSelf: 'flex-start' },
-  section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-  listItem: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, minHeight: 56 },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, alignSelf: 'flex-start' },
+  section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
+  listItem: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 12, minHeight: 56 },
   listIcon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  empty: { alignItems: 'center', gap: 10, paddingVertical: 28, paddingHorizontal: 16 },
+  empty: { alignItems: 'center', gap: 12, paddingVertical: 28, paddingHorizontal: 16 },
   emptyIcon: { width: 68, height: 68, borderRadius: 34, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  banner: { flexDirection: 'row', gap: 12, padding: 14, alignItems: 'flex-start' },
+  banner: { flexDirection: 'row', gap: 12, padding: 16, alignItems: 'flex-start' },
 });

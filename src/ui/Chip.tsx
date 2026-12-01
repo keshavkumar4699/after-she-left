@@ -5,7 +5,7 @@ import { Icon, type IconName } from './Icon';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
-export type ChipTone = 'neutral' | 'primary' | 'accent' | 'violet' | 'danger';
+export type ChipTone = 'neutral' | 'primary' | 'accent' | 'spirit' | 'danger';
 
 export interface ChipProps {
   label: string;
@@ -26,7 +26,7 @@ export function Chip({ label, selected, onPress, icon, onRemove, tone = 'neutral
     neutral: { bg: colors.surfaceRaised, fg: colors.text, border: colors.border },
     primary: { bg: colors.primarySoft, fg: colors.primaryStrong, border: 'transparent' },
     accent: { bg: colors.accentSoft, fg: colors.text, border: 'transparent' },
-    violet: { bg: colors.violetSoft, fg: colors.text, border: 'transparent' },
+    spirit: { bg: colors.spiritSoft, fg: colors.text, border: 'transparent' },
     danger: { bg: colors.dangerSoft, fg: colors.text, border: 'transparent' },
   };
   const t = selected
@@ -68,6 +68,6 @@ export function Chip({ label, selected, onPress, icon, onRemove, tone = 'neutral
 }
 
 const styles = StyleSheet.create({
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1 },
   dot: { width: 8, height: 8, borderRadius: 4 },
 });

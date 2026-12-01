@@ -163,7 +163,7 @@ export function WeekStrip({ cells, color }: { cells: HabitDayCell[]; color?: str
     <View style={styles.ringsRow}>
       {cells.map((cell) => {
         const look: Record<CellState, { bg: string; border: string; icon: string }> = {
-          done: { bg: fill, border: fill, icon: '#0B0E1A' },
+          done: { bg: fill, border: fill, icon: colors.onPrimary },
           missed: { bg: 'transparent', border: colors.danger, icon: colors.danger },
           pending: { bg: 'transparent', border: fill, icon: fill },
           skipped: { bg: colors.surfaceRaised, border: colors.border, icon: colors.textMuted },
@@ -217,7 +217,7 @@ export function MonthCalendar({
   const doneCount = [...marks.entries()].filter(([d, m]) => m === 'done' && d.startsWith(`${cursor.year}-${String(cursor.month).padStart(2, '0')}`)).length;
 
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 12 }}>
       <View style={styles.calHeader}>
         <IconButton icon="chevron-left" label="Previous month" size={36} disabled={atMin} onPress={() => setCursor(addMonths(cursor.year, cursor.month, -1))} />
         <View style={{ alignItems: 'center' }}>
@@ -259,7 +259,7 @@ export function MonthCalendar({
                   ]}>
                   <Text
                     variant="caption"
-                    color={mark === 'done' ? '#0B0E1A' : future ? colors.textSubtle : colors.text}
+                    color={mark === 'done' ? colors.onPrimary : future ? colors.textSubtle : colors.text}
                     style={{ fontSize: 12 }}>
                     {n}
                   </Text>
@@ -281,7 +281,7 @@ export function MonthCalendar({
 
 function LegendItem({ swatch, label }: { swatch: ReactNode; label: string }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       {swatch}
       <Text variant="caption" tone="muted">
         {label}
@@ -335,9 +335,9 @@ export function StatTile({
   const good = hasDelta && (delta! > 0) === upIsGood;
   return (
     <View style={[styles.tile, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.lg }, style]}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         {icon ? <Icon name={icon} size={16} color={iconColor ?? colors.textMuted} /> : null}
-        <Text variant="caption" tone="muted" numberOfLines={1}>
+        <Text variant="caption" tone="muted" numberOfLines={2}>
           {label}
         </Text>
       </View>
@@ -399,7 +399,7 @@ export function ColumnChart({
                   ? ''
                   : `M${x},${top + plotH} L${x},${y + rr} Q${x},${y} ${x + rr},${y} L${x + barW - rr},${y} Q${x + barW},${y} ${x + barW},${y + rr} L${x + barW},${top + plotH} Z`;
               const isLast = i === data.length - 1;
-              return <Path key={i} d={path} fill={isLast || selected === i ? colors.primary : colors.track} />;
+              return <Path key={i} d={path} fill={isLast || selected === i ? colors.primary : colors.primaryMuted} />;
             })}
           </Svg>
         ) : null}
@@ -438,8 +438,8 @@ export function ColumnChart({
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   ringsRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  ringCol: { alignItems: 'center', gap: 6, minWidth: 40 },
-  dayLabel: { paddingHorizontal: 6, paddingVertical: 1 },
+  ringCol: { alignItems: 'center', gap: 8, minWidth: 40 },
+  dayLabel: { paddingHorizontal: 8, paddingVertical: 1 },
   cell: { width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   restDot: { width: 6, height: 6, borderRadius: 3 },
   calHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -448,5 +448,5 @@ const styles = StyleSheet.create({
   calDay: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   legend: { flexDirection: 'row', gap: 16, justifyContent: 'center', marginTop: 2 },
   legendDot: { width: 10, height: 10, borderRadius: 5 },
-  tile: { padding: 14, gap: 4, borderWidth: 1 },
+  tile: { padding: 16, gap: 4, borderWidth: 1 },
 });

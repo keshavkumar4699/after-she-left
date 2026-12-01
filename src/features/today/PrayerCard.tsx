@@ -40,28 +40,28 @@ export function PrayerCard() {
   const preview = prayer.text.split('\n').filter(Boolean).slice(1, 3).join(' ');
   return (
     <Card variant="prayer" padding={20} onPress={() => router.push('/prayer')} accessibilityLabel={`Today's prayer: ${prayer.title}. Read it`}>
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Icon name="hands-pray" size={16} color={colors.violet} />
+          <Icon name="hands-pray" size={16} color={colors.spirit} />
           <Text variant="overline" tone="muted" style={{ flex: 1 }}>
             Today&apos;s prayer · {THEME_LABELS[prayer.theme]}
           </Text>
-          {isAiWritten(prayer.source) ? <Icon name="star-four-points" size={14} color={colors.violet} /> : null}
+          {isAiWritten(prayer.source) ? <Icon name="star-four-points" size={14} color={colors.spirit} /> : null}
         </View>
         <Text variant="title" style={{ fontSize: 24, lineHeight: 30 }}>
           {prayer.title}
         </Text>
-        <Text variant="serifItalic" tone="muted" numberOfLines={3}>
+        <Text variant="quote" tone="muted" numberOfLines={3}>
           {preview}
         </Text>
         {prayer.dontDoToday.length > 0 ? (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {prayer.dontDoToday.slice(0, 2).map((d) => (
               <Chip key={d} label={d} size="sm" tone="danger" icon="cancel" />
             ))}
           </View>
         ) : null}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }}>
           <Text variant="label" tone="primary">
             Read today&apos;s prayer
           </Text>

@@ -11,13 +11,13 @@ export function BrandMark({ size = 72 }: { size?: number }) {
     <Svg width={size} height={size} viewBox="0 0 512 512" accessibilityLabel="After She Left">
       <Defs>
         <LinearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#8B7CF6" />
-          <Stop offset="0.55" stopColor="#2DD4BF" />
-          <Stop offset="1" stopColor="#5EEAD4" />
+          <Stop offset="0" stopColor="#FF9F45" />
+          <Stop offset="0.55" stopColor="#3FD68C" />
+          <Stop offset="1" stopColor="#9BE8C0" />
         </LinearGradient>
         <RadialGradient id="sun" cx="0.4" cy="0.35" r="0.7">
-          <Stop offset="0" stopColor="#FFD98A" />
-          <Stop offset="1" stopColor="#F5B544" />
+          <Stop offset="0" stopColor="#FFD9A8" />
+          <Stop offset="1" stopColor="#FF9F45" />
         </RadialGradient>
       </Defs>
       <Circle cx={256} cy={256} r={r} fill="none" stroke={colors.track} strokeWidth={44} />

@@ -32,9 +32,9 @@ export default function PrivacySettings() {
     <Screen back title="Privacy & security" subtitle="Your lessons are personal. Keep them that way.">
       <FormSection title="App lock">
         {!lockInfo.available && lockInfo.reason ? (
-          <Banner tone="violet" icon="information-outline" title="App lock unavailable" message={lockInfo.reason} />
+          <Banner tone="spirit" icon="information-outline" title="App lock unavailable" message={lockInfo.reason} />
         ) : null}
-        <Card padding={6}>
+        <Card padding={8}>
           <ListItem
             icon="fingerprint"
             title="Lock with fingerprint or PIN"

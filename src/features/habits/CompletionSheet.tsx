@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 
 import type { Quote } from '@/domain/quotes';
+import { POWER } from '@/domain/progression';
 import type { DayKey, Difficulty, Habit } from '@/domain/types';
+import { Panda } from '@/features/panda/Panda';
+import { useProgression } from '@/store/hooks';
 import { useStore } from '@/store/useStore';
 import { useTheme } from '@/theme/ThemeProvider';
-import { BottomSheet, Button, Icon, PressableScale, Text } from '@/ui';
+import { Badge, BottomSheet, Button, Icon, PressableScale, Text } from '@/ui';
 
 const DIFFICULTY: { value: Difficulty; label: string; icon: 'emoticon-cool-outline' | 'emoticon-happy-outline' | 'emoticon-confused-outline' }[] = [
   { value: 'easy', label: 'Too easy', icon: 'emoticon-cool-outline' },
@@ -34,18 +37,25 @@ export function CompletionSheet({
   const { colors, radius } = useTheme();
   const setDifficulty = useStore((s) => s.setDifficulty);
   const [rating, setRating] = useState<Difficulty | null>(null);
+  const prog = useProgression();
 
   return (
     <BottomSheet visible={visible} onClose={onClose} footer={<Button label="Done" fullWidth onPress={onClose} />}>
-      <View style={{ alignItems: 'center', gap: 10, paddingTop: 4 }}>
-        <Animated.View entering={ZoomIn.springify().damping(10)} style={[styles.burst, { backgroundColor: colors.primarySoft }]}>
-          <Text style={{ fontSize: 40, lineHeight: 50 }}>{habit.emoji}</Text>
+      <View style={{ alignItems: 'center', gap: 8, paddingTop: 4 }}>
+        <Animated.View entering={ZoomIn.springify().damping(12)}>
+          <Panda league={prog.league.id} path={prog.path} mood="radiant" energy={Math.max(prog.panda.energy, 0.7)} size={120} name={prog.pandaName} />
         </Animated.View>
         <Text variant="h2" align="center">
-          {habit.name}: done
+          {habit.emoji} {habit.name}: done
         </Text>
+        <Animated.View entering={FadeInDown.delay(250)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Badge label={`+${POWER.habitDone} power`} tone="accent" icon="lightning-bolt" />
+          <Text variant="caption" tone="muted">
+            {prog.next ? `${prog.toNext} to ${prog.next.armor.toLowerCase()}` : 'Diamond league'}
+          </Text>
+        </Animated.View>
         <Text variant="body" tone="muted" align="center">
-          {habit.identity ? `${habit.identity}. You just proved it.` : 'Another vote for the person you are becoming.'}
+          {habit.identity ? `${habit.identity}. You just proved it.` : `Another vote for the person you are becoming. ${prog.pandaName} felt that.`}
         </Text>
       </View>
 
@@ -62,15 +72,15 @@ export function CompletionSheet({
       ) : null}
 
       {quote ? (
-        <View style={[styles.quote, { borderLeftColor: colors.violet }]}>
-          <Text variant="serifItalic">“{quote.text}”</Text>
+        <View style={[styles.quote, { borderLeftColor: colors.spirit }]}>
+          <Text variant="quote">“{quote.text}”</Text>
           <Text variant="caption" tone="muted">
             {quote.author}
           </Text>
         </View>
       ) : null}
 
-      <Text variant="overline" tone="muted" style={{ marginTop: 6 }}>
+      <Text variant="overline" tone="muted" style={{ marginTop: 8 }}>
         How did it feel?
       </Text>
       <View style={styles.ratings}>
@@ -108,9 +118,8 @@ export function CompletionSheet({
 }
 
 const styles = StyleSheet.create({
-  burst: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center' },
-  reward: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, marginTop: 8 },
+  reward: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, marginTop: 8 },
   quote: { borderLeftWidth: 3, paddingLeft: 12, gap: 4, marginVertical: 8 },
-  ratings: { flexDirection: 'row', gap: 10 },
+  ratings: { flexDirection: 'row', gap: 12 },
   rating: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 12, borderWidth: 1.5 },
 });

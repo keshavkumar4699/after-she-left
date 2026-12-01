@@ -92,9 +92,9 @@ export default function PrayerScreen() {
             </>
           ) : undefined
         }
-        contentStyle={{ backgroundColor: 'transparent' }}>
+        transparent>
         {!prayer ? (
-          <View style={{ gap: 14 }}>
+          <View style={{ gap: 16 }}>
             <Skeleton width="60%" height={30} />
             <Skeleton height={16} />
             <Skeleton height={16} />
@@ -113,7 +113,7 @@ export default function PrayerScreen() {
           <Animated.View entering={FadeIn.duration(400)} style={{ gap: 24 }}>
             <View style={{ gap: 12 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Icon name="hands-pray" size={18} color={colors.violet} />
+                <Icon name="hands-pray" size={18} color={colors.spirit} />
                 <Text variant="overline" tone="muted">
                   {THEME_LABELS[prayer.theme]} · {SOURCE_LABELS[prayer.source]}
                 </Text>
@@ -121,33 +121,33 @@ export default function PrayerScreen() {
               <Text variant="display">{prayer.title}</Text>
             </View>
 
-            <View style={{ gap: 18 }}>
+            <View style={{ gap: 20 }}>
               {prayer.text
                 .split('\n')
                 .filter(Boolean)
                 .map((p, i) => (
                   <Animated.View key={`${prayer.updatedAt}-${i}`} entering={FadeInDown.delay(120 * i).duration(400)}>
-                    <Text variant="serif">{p}</Text>
+                    <Text variant="reading">{p}</Text>
                   </Animated.View>
                 ))}
             </View>
 
-            <Card variant="tonal" tone="violet" padding={18}>
+            <Card variant="tonal" tone="spirit" padding={20}>
               <Text variant="overline" tone="muted">
                 My purpose today
               </Text>
-              <Text variant="serif" style={{ marginTop: 6 }}>
+              <Text variant="reading" style={{ marginTop: 8 }}>
                 {prayer.purposeLine}
               </Text>
             </Card>
 
             {prayer.dontDoToday.length ? (
-              <View style={{ gap: 10 }}>
+              <View style={{ gap: 12 }}>
                 <Text variant="overline" tone="muted">
                   Not today
                 </Text>
                 {prayer.dontDoToday.map((d) => (
-                  <View key={d} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+                  <View key={d} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
                     <Icon name="cancel" size={20} color={colors.danger} />
                     <Text variant="bodyStrong" style={{ flex: 1 }}>
                       {d}
@@ -158,12 +158,12 @@ export default function PrayerScreen() {
             ) : null}
 
             {prayer.nudges.length ? (
-              <View style={{ gap: 10 }}>
+              <View style={{ gap: 12 }}>
                 <Text variant="overline" tone="muted">
                   Small steps today
                 </Text>
                 {prayer.nudges.map((n) => (
-                  <View key={n} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+                  <View key={n} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
                     <Icon name="shoe-print" size={18} color={colors.primary} />
                     <Text variant="body" style={{ flex: 1 }}>
                       {n}
@@ -173,7 +173,7 @@ export default function PrayerScreen() {
               </View>
             ) : null}
 
-            <View style={{ gap: 10 }}>
+            <View style={{ gap: 12 }}>
               <Text variant="overline" tone="muted">
                 How do you feel this morning?
               </Text>
@@ -195,7 +195,7 @@ export default function PrayerScreen() {
               </Text>
             </View>
 
-            <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
               <Button
                 label={prayer.helped ? 'It helped' : 'This helped'}
                 icon={prayer.helped ? 'thumb-up' : 'thumb-up-outline'}
@@ -230,7 +230,7 @@ export default function PrayerScreen() {
                 }>
                 <View style={{ gap: 8 }}>
                   {needs.signals.slice(0, 5).map((s, i) => (
-                    <View key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+                    <View key={i} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
                       <Icon name="circle-small" size={20} color={colors.textMuted} />
                       <Text variant="body" style={{ flex: 1 }}>
                         {s.reason}

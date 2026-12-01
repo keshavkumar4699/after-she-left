@@ -45,7 +45,7 @@ export function Button({
     outline: { bg: 'transparent', fg: colors.text, border: colors.borderStrong },
     ghost: { bg: 'transparent', fg: colors.primaryStrong },
     danger: { bg: colors.dangerSoft, fg: colors.danger },
-    accent: { bg: colors.accent, fg: '#241603' },
+    accent: { bg: colors.accent, fg: colors.onAccent },
   };
   const { bg, fg, border } = look[variant];
   const iconSize = size === 'sm' ? 16 : 20;

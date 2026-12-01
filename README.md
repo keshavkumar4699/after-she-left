@@ -5,13 +5,26 @@ mistakes and the rules you learned from them, get reminded at the moments and pl
 repeat them, build habits the *Atomic Habits* way, keep goals written as if already achieved, and
 start each day with a short prayer written from your own records.
 
+It is led by **Bao the panda**: every promise you keep gives Bao power, Bao follows the path you
+choose (Warrior, Mage, Monk or Ranger) and earns new armor from Iron to Diamond.
+
 | Today | Habits | Lessons | Prayer | Pricing |
 |---|---|---|---|---|
 | ![Today](docs/screenshots/today.png) | ![Habits](docs/screenshots/habits.png) | ![Lessons](docs/screenshots/lessons.png) | ![Prayer](docs/screenshots/prayer.png) | ![Pricing](docs/screenshots/pricing.png) |
 
-The full product and engineering design is in **[BLUEPRINT.md](BLUEPRINT.md)**.
+| League | Talk to Bao | Insights | Habit done | Welcome |
+|---|---|---|---|---|
+| ![League](docs/screenshots/league.png) | ![Coach](docs/screenshots/coach.png) | ![Insights](docs/screenshots/insights.png) | ![Habit done](docs/screenshots/habit-done-light.png) | ![Welcome](docs/screenshots/onboarding.png) |
+
+The full product and engineering design is in **[BLUEPRINT.md](BLUEPRINT.md)**. The premium design
+audit (what changed and what is recommended next) is in **[docs/premium-audit.md](docs/premium-audit.md)**.
 
 ## Features
+
+- **Bao the panda**: a character with real moods (ready, happy, radiant, determined, kind after a
+  slip), four paths with their own voice, gear and abilities, and five leagues of armor. The app
+  itself takes on the league metal (a riveted iron frame at Iron, polished silver at Silver…), and
+  reaching a new league opens a celebration you can share.
 
 - **Lessons**: a 5-step wizard (what happened → why → if–then solution → circumstances → review),
   time and place reminders, a check-in flow with breathing for urges, and spaced-review flashcards.
@@ -32,12 +45,20 @@ The full product and engineering design is in **[BLUEPRINT.md](BLUEPRINT.md)**.
   - Premium on other phones: written by **Claude Haiku 4.5** in the cloud (about $0.004 a prayer).
 
   Any failure falls back to the next engine, so there is always a prayer.
-- **Pricing**: 14-day free trial → **$20/month** Premium, or free with ads and limits (5 habits,
-  10 goals, 25 lessons, 1 place reminder, 3 scheduled reminders, prayers composed on the phone).
+- **Premium AI**: talk to Bao (an AI coach in your path's voice), turn a photo, PDF or text of
+  your notes into review cards, and dictate a lesson by voice (speech-to-text on the phone, then
+  Bao fills in every step).
+- **Pricing**: 14-day free trial → Premium at **$19.99/month** or **$159.99/year** (AI included,
+  with monthly fair-use limits), or free with ads and limits (5 habits, 10 goals, 25 lessons,
+  1 place reminder, 3 scheduled reminders, prayers composed on the phone). The paywall opens first
+  at launch from the 7th day of use, at most every 3 days.
+- **Reminders that know when to stop**: written for the day by the panda, and after a week away
+  they say goodbye instead of nagging.
 - **Privacy**: fingerprint/PIN lock, hide from recents and screenshots, private notification text,
   local-first storage, JSON export.
-- **Modern UI**: a dark-first "Calm night" design system with a light theme. Every component is
-  shown on **Me → Design system**.
+- **Modern UI**: a dark-first "Bamboo Night" design system with a light theme, one font family
+  (Nunito) and one 4-point spacing grid. Every component, and the panda in every armor, is shown on
+  **Me → Design system**.
 
 ## Run it
 
@@ -60,8 +81,8 @@ On the welcome screen, **Explore with sample data** loads realistic examples.
 
 ### Android builds
 
-Notifications, geofences, biometrics, AdMob, RevenueCat and Gemini Nano need a **development
-build** (they are not all in Expo Go):
+Notifications, geofences, biometrics, AdMob, RevenueCat, Gemini Nano, voice dictation and the
+camera/PDF pickers need a **development build** (they are not all in Expo Go):
 
 ```bash
 npx eas-cli@latest login
@@ -96,15 +117,17 @@ Copy `.env.example` to `.env.local` and fill in what you use. Each service turns
    firebase deploy --only firestore:rules,functions
    ```
 
-Functions: `generateDailyPrayer` (Claude `claude-haiku-4-5`, Premium only, quota enforced on the server),
+Functions: `generateDailyPrayer`, `aiCoach`, `aiCardsFromNotes` and `aiStructureDictation` (Claude
+`claude-haiku-4-5`, Premium only, monthly quotas enforced on the server and refunded on failure),
 `onUserCreated` (starts the 14-day trial), `deleteAccount`, `revenuecatWebhook`.
 
 ### RevenueCat ($20/month subscription)
 
-1. In Google Play Console create a subscription with a **monthly base plan at $20** (set local
-   prices as needed).
-2. In RevenueCat: add the Play app, an entitlement `premium`, and an offering whose monthly package
-   uses that product. Put the public Android SDK key in `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`.
+1. In Google Play Console create a subscription with a **monthly base plan at $19.99** and a
+   **yearly base plan at $159.99** (set local prices as needed). Don't add a Play free-trial offer:
+   the trial is built into the app.
+2. In RevenueCat: add the Play app, an entitlement `premium`, and a default offering with a
+   **Monthly** and an **Annual** package for those base plans. Put the public Android SDK key in `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`.
 3. Add a webhook to `https://<region>-<project>.cloudfunctions.net/revenuecatWebhook` with the same
    Authorization value you stored in `REVENUECAT_WEBHOOK_AUTH`.
 

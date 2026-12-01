@@ -22,9 +22,9 @@ service cloud.firestore {
 
       match /{collection}/{docId} {
         allow read, delete: if isOwner(uid)
-          && collection in ['mistakes', 'circumstances', 'checkins', 'goals', 'habits', 'habitLogs', 'prayers'];
+          && collection in ['mistakes', 'circumstances', 'checkins', 'goals', 'habits', 'habitLogs', 'prayers', 'decks', 'cards'];
         allow create, update: if isOwner(uid)
-          && collection in ['mistakes', 'circumstances', 'checkins', 'goals', 'habits', 'habitLogs', 'prayers']
+          && collection in ['mistakes', 'circumstances', 'checkins', 'goals', 'habits', 'habitLogs', 'prayers', 'decks', 'cards']
           && request.resource.data.id == docId
           && request.resource.data.updatedAt is number
           && request.resource.size() < 100 * 1024;

@@ -8,6 +8,7 @@ import { toDayKey } from '@/domain/dates';
 import { limitsFor, effectiveTier } from '@/domain/entitlements';
 import { planNotifications, type DesiredNotification } from '@/domain/reminders';
 import { liveValues, useStore } from '@/store/useStore';
+import { palettes } from '@/theme/tokens';
 
 /**
  * Local notifications. The domain planner decides *what* should be scheduled; this module
@@ -41,7 +42,7 @@ export async function setupNotifications(): Promise<void> {
       await Notifications.setNotificationChannelAsync(id, {
         name: channel.name,
         importance: channel.importance,
-        lightColor: '#2DD4BF',
+        lightColor: palettes.dark.primary,
         lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
       });
     }
@@ -108,6 +109,8 @@ export function desiredNotifications(now = new Date()): DesiredNotification[] {
     quotes: QUOTES,
     seed: s.settings.installSeed,
     scheduledCircumstanceLimit: limitsFor(tier).scheduledCircumstances,
+    pandaName: s.settings.pandaName,
+    lastOpenDay: s.engagement.lastOpenDay,
     now,
   });
 }
@@ -153,7 +156,11 @@ export async function sendTestNotification(): Promise<boolean> {
   if (!(await requestNotificationPermission())) return false;
   await setupNotifications();
   await Notifications.scheduleNotificationAsync({
-    content: { title: 'After She Left', body: 'Reminders are working. Small steps, every day.', data: { route: '/' } },
+    content: {
+      title: `${useStore.getState().settings.pandaName || 'Bao'} says hi`,
+      body: 'Reminders are working. I will only nudge you when it matters.',
+      data: { route: '/' },
+    },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 3, channelId: 'reminders' },
   });
   return true;
@@ -209,7 +216,8 @@ export function useReminderSync(enabled: boolean) {
         s.habitLogs === prev.habitLogs &&
         s.mistakes === prev.mistakes &&
         s.circumstances === prev.circumstances &&
-        s.plan === prev.plan
+        s.plan === prev.plan &&
+        s.engagement.lastOpenDay === prev.engagement.lastOpenDay
       )
         return;
       if (timer) clearTimeout(timer);

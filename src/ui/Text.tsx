@@ -3,7 +3,7 @@ import { Text as RNText, type TextProps, type TextStyle } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { TypeVariant } from '@/theme/tokens';
 
-export type TextTone = 'default' | 'muted' | 'subtle' | 'primary' | 'accent' | 'violet' | 'danger' | 'inverse' | 'onPrimary';
+export type TextTone = 'default' | 'muted' | 'subtle' | 'primary' | 'accent' | 'spirit' | 'danger' | 'inverse' | 'onPrimary';
 
 export interface AppTextProps extends TextProps {
   variant?: TypeVariant;
@@ -20,7 +20,7 @@ export function Text({ variant = 'body', tone = 'default', align, color, style, 
     subtle: colors.textSubtle,
     primary: colors.primaryStrong,
     accent: colors.accent,
-    violet: colors.violet,
+    spirit: colors.spirit,
     danger: colors.danger,
     inverse: colors.bg,
     onPrimary: colors.onPrimary,

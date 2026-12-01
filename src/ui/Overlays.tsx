@@ -117,7 +117,7 @@ export function Dialog({
   visible: boolean;
   onClose: () => void;
   icon?: IconName;
-  tone?: 'primary' | 'accent' | 'violet' | 'danger';
+  tone?: 'primary' | 'accent' | 'spirit' | 'danger';
   title: string;
   message?: string;
   confirmLabel?: string;
@@ -127,8 +127,8 @@ export function Dialog({
   children?: ReactNode;
 }) {
   const { colors, radius } = useTheme();
-  const soft = { primary: colors.primarySoft, accent: colors.accentSoft, violet: colors.violetSoft, danger: colors.dangerSoft }[tone];
-  const strong = { primary: colors.primary, accent: colors.accent, violet: colors.violet, danger: colors.danger }[tone];
+  const soft = { primary: colors.primarySoft, accent: colors.accentSoft, spirit: colors.spiritSoft, danger: colors.dangerSoft }[tone];
+  const strong = { primary: colors.primary, accent: colors.accent, spirit: colors.spirit, danger: colors.danger }[tone];
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={[styles.dialogBackdrop, { backgroundColor: colors.scrim }]}>
@@ -276,7 +276,7 @@ export function Accordion({
         </Animated.View>
       </PressableScale>
       {expanded ? (
-        <Animated.View entering={FadeIn.duration(220)} exiting={FadeOut.duration(120)} style={{ paddingTop: 14 }}>
+        <Animated.View entering={FadeIn.duration(220)} exiting={FadeOut.duration(120)} style={{ paddingTop: 16 }}>
           {children}
         </Animated.View>
       ) : null}
@@ -302,10 +302,10 @@ export function FAB({ icon, label, onPress, bottom = 100 }: { icon: IconName; la
         style={[
           styles.fab,
           {
-            backgroundColor: colors.violet,
+            backgroundColor: colors.spirit,
             paddingHorizontal: label ? 20 : 0,
             width: label ? undefined : 58,
-            shadowColor: colors.violet,
+            shadowColor: colors.spirit,
           },
         ]}>
         <Icon name={icon} size={24} color="#0B0E1A" />
@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
   handle: { width: 40, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 8 },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 12 },
   dialogBackdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  dialog: { width: '100%', maxWidth: 380, padding: 24, alignItems: 'center', gap: 10, borderWidth: 1 },
+  dialog: { width: '100%', maxWidth: 380, padding: 24, alignItems: 'center', gap: 12, borderWidth: 1 },
   dialogIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   snackWrap: { position: 'absolute', left: 16, right: 16, alignItems: 'center' },
   snack: {
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 16,
     maxWidth: 520,
     width: '100%',
     ...Platform.select({ default: { elevation: 6, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } } }),
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
+    gap: 12,
     elevation: 6,
     shadowOpacity: 0.35,
     shadowRadius: 16,

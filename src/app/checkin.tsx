@@ -74,8 +74,8 @@ export default function CheckinScreen() {
               accessibilityRole="button"
               accessibilityLabel="Something else"
               style={[styles.tile, { backgroundColor: colors.surfaceSunken, borderColor: colors.border, borderRadius: radius.lg }]}>
-              <View style={[styles.tileIcon, { backgroundColor: colors.violetSoft }]}>
-                <Icon name="dots-horizontal" size={24} color={colors.violet} />
+              <View style={[styles.tileIcon, { backgroundColor: colors.spiritSoft }]}>
+                <Icon name="dots-horizontal" size={24} color={colors.spirit} />
               </View>
               <Text variant="bodyStrong">Something else</Text>
             </PressableScale>
@@ -102,7 +102,7 @@ export default function CheckinScreen() {
                     <Text variant="overline" tone="muted">
                       {m.title}
                     </Text>
-                    <Text variant="serif" style={{ fontSize: 22, lineHeight: 32 }}>
+                    <Text variant="reading" style={{ fontSize: 22, lineHeight: 32 }}>
                       If {m.solution.ifThen.if}, then {m.solution.ifThen.then}.
                     </Text>
                     {m.solution.steps.slice(0, 3).map((s, i) => (
@@ -131,7 +131,7 @@ export default function CheckinScreen() {
               Swipe for {lessons.length - 1} more
             </Text>
           ) : null}
-          <View style={{ gap: 10, marginTop: 8 }}>
+          <View style={{ gap: 12, marginTop: 8 }}>
             <Button label="I'll avoid it" icon="shield-check-outline" size="lg" fullWidth onPress={() => record('avoided')} />
             <Button label="Breathe for 60 seconds first" icon="weather-windy" variant="tonal" fullWidth onPress={() => setStage('breathe')} />
             <Button label="I already slipped" variant="ghost" fullWidth onPress={() => record('repeated')} />
@@ -152,8 +152,8 @@ export default function CheckinScreen() {
 
       {stage === 'avoided' || stage === 'repeated' ? (
         <Animated.View entering={FadeInDown.duration(300)} style={{ gap: 16, alignItems: 'center', paddingTop: 24 }}>
-          <View style={[styles.result, { backgroundColor: stage === 'avoided' ? colors.primarySoft : colors.violetSoft }]}>
-            <Icon name={stage === 'avoided' ? 'shield-check' : 'heart-outline'} size={44} color={stage === 'avoided' ? colors.primary : colors.violet} />
+          <View style={[styles.result, { backgroundColor: stage === 'avoided' ? colors.primarySoft : colors.spiritSoft }]}>
+            <Icon name={stage === 'avoided' ? 'shield-check' : 'heart-outline'} size={44} color={stage === 'avoided' ? colors.primary : colors.spirit} />
           </View>
           <Text variant="title" align="center">
             {stage === 'avoided' ? 'Proud of you' : 'Slips happen'}
@@ -165,8 +165,8 @@ export default function CheckinScreen() {
           </Text>
           {quote ? (
             <Card variant="sunken" style={{ alignSelf: 'stretch' }}>
-              <Text variant="serifItalic">“{quote.text}”</Text>
-              <Text variant="caption" tone="muted" style={{ marginTop: 6 }}>
+              <Text variant="quote">“{quote.text}”</Text>
+              <Text variant="caption" tone="muted" style={{ marginTop: 8 }}>
                 {quote.author}
               </Text>
             </Card>
@@ -180,7 +180,7 @@ export default function CheckinScreen() {
 
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  tile: { width: '47%', padding: 14, gap: 10, borderWidth: 1, minHeight: 112 },
+  tile: { width: '47%', padding: 16, gap: 12, borderWidth: 1, minHeight: 112 },
   tileIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   result: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center' },
 });

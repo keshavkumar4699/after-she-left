@@ -42,11 +42,11 @@ export default function CircumstancesScreen() {
           const loc = locationSummary(c);
           return (
             <Card key={c.id} onPress={() => router.push(`/circumstance/${c.id}`)} accessibilityLabel={c.name} style={c.paused ? { opacity: 0.6 } : undefined}>
-              <View style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-start' }}>
+              <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start' }}>
                 <View style={{ width: 44, height: 44, borderRadius: radius.md, backgroundColor: `${c.color}26`, alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name={c.icon as IconName} size={22} color={c.color} />
                 </View>
-                <View style={{ flex: 1, gap: 6 }}>
+                <View style={{ flex: 1, gap: 8 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <Text variant="h3" style={{ flex: 1 }} numberOfLines={1}>
                       {c.name}
@@ -73,7 +73,7 @@ export default function CircumstancesScreen() {
 function Meta({ icon, text }: { icon: IconName; text: string }) {
   const { colors } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
       <Icon name={icon} size={15} color={colors.textMuted} />
       <Text variant="caption" tone="muted" style={{ flex: 1 }}>
         {text}

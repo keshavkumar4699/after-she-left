@@ -48,7 +48,7 @@ export function BreathingCircle({ seconds = 60, onDone }: { seconds?: number; on
       <View style={{ width: 200, height: 200, alignItems: 'center', justifyContent: 'center' }}>
         <Animated.View
           style={[
-            { position: 'absolute', width: 200, height: 200, borderRadius: 100, backgroundColor: colors.violetSoft, borderWidth: 2, borderColor: colors.violet },
+            { position: 'absolute', width: 200, height: 200, borderRadius: 100, backgroundColor: colors.spiritSoft, borderWidth: 2, borderColor: colors.spirit },
             style,
           ]}
         />

@@ -11,3 +11,4 @@ export * from './Pickers';
 export * from './PressableScale';
 export * from './Screen';
 export * from './Text';
+export * from './RollingNumber';

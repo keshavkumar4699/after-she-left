@@ -3,11 +3,13 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { haptics } from '@/services/haptics';
+import { useProgression } from '@/store/hooks';
+import { METALS } from '@/theme/league';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Icon, PressableScale, Text, type IconName } from '@/ui';
 
 const TABS: Record<string, { label: string; icon: IconName; activeIcon: IconName }> = {
-  index: { label: 'Today', icon: 'white-balance-sunny', activeIcon: 'white-balance-sunny' },
+  index: { label: 'Today', icon: 'panda', activeIcon: 'panda' },
   habits: { label: 'Habits', icon: 'calendar-check-outline', activeIcon: 'calendar-check' },
   lessons: { label: 'Lessons', icon: 'lightbulb-outline', activeIcon: 'lightbulb-on' },
   goals: { label: 'Goals', icon: 'flag-outline', activeIcon: 'flag' },
@@ -17,11 +19,13 @@ const TABS: Record<string, { label: string; icon: IconName; activeIcon: IconName
 export function TabBar({ state, navigation }: BottomTabBarProps) {
   const { colors, radius } = useTheme();
   const insets = useSafeAreaInsets();
+  // The active tab is edged in the panda's armor metal: the app's feel follows the league.
+  const metal = METALS[useProgression().league.id];
   return (
     <View
       style={[
         styles.wrap,
-        { paddingBottom: Math.max(insets.bottom, 10), backgroundColor: colors.tabBar, borderTopColor: colors.border },
+        { paddingBottom: Math.max(insets.bottom, 12), backgroundColor: colors.tabBar, borderTopColor: colors.border },
       ]}
       accessibilityRole="tablist">
       {state.routes.map((route, index) => {
@@ -44,7 +48,15 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
             accessibilityLabel={tab.label}
             activeScale={0.92}
             style={styles.tab}>
-            <View style={[styles.pill, { borderRadius: radius.pill, backgroundColor: focused ? colors.primarySoft : 'transparent' }]}>
+            <View
+              style={[
+                styles.pill,
+                {
+                  borderRadius: radius.pill,
+                  backgroundColor: focused ? colors.primarySoft : 'transparent',
+                  borderColor: focused ? metal.base : 'transparent',
+                },
+              ]}>
               <Icon name={focused ? tab.activeIcon : tab.icon} size={22} color={focused ? colors.primaryStrong : colors.textMuted} />
             </View>
             <Text variant="caption" tone={focused ? 'default' : 'muted'} style={{ fontSize: 11 }}>
@@ -69,5 +81,5 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   tab: { flex: 1, alignItems: 'center', gap: 2 },
-  pill: { width: 56, height: 32, alignItems: 'center', justifyContent: 'center' },
+  pill: { width: 56, height: 32, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5 },
 });

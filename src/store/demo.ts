@@ -10,7 +10,7 @@ import type { DataState } from './types';
  * Realistic sample data relative to today, so the app can be explored (and screenshotted)
  * without typing everything in first. Loaded from onboarding or Settings → Developer.
  */
-export function buildDemo(name = 'Keshav'): Partial<DataState> {
+export function buildDemo(name = 'Alex'): Partial<DataState> {
   const today = toDayKey();
   const t = Date.now();
   const rand = mulberry32(20261005);
@@ -347,6 +347,8 @@ export function buildDemo(name = 'Keshav'): Partial<DataState> {
   return {
     settings: {
       displayName: name,
+      path: 'warrior',
+      pandaName: 'Bao',
       beginnerMode: false,
       beginnerStartedOn: addDays(today, -30),
       onboarded: true,

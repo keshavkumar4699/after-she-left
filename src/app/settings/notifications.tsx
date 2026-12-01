@@ -32,7 +32,7 @@ export default function NotificationSettings() {
     <Screen back title="Reminders" subtitle="Reminders that respect your attention.">
       {permission === 'unsupported' ? (
         <View style={{ marginBottom: 20 }}>
-          <Banner tone="violet" icon="cellphone" title="Reminders run on your phone" message="Notifications are scheduled on Android. In this web preview they are planned but not delivered." />
+          <Banner tone="spirit" icon="cellphone" title="Reminders run on your phone" message="Notifications are scheduled on Android. In this web preview they are planned but not delivered." />
         </View>
       ) : permission !== 'granted' ? (
         <View style={{ marginBottom: 20 }}>
@@ -52,7 +52,7 @@ export default function NotificationSettings() {
       ) : null}
 
       <FormSection title="What to remind me about">
-        <Card padding={6}>
+        <Card padding={8}>
           {ROWS.map((r, i) => (
             <View key={r.key}>
               <ListItem
@@ -74,7 +74,7 @@ export default function NotificationSettings() {
       </FormSection>
 
       <FormSection title="Quiet hours" description="No nudges or place reminders during these hours.">
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flexDirection: 'row', gap: 12 }}>
           <View style={{ flex: 1 }}>
             <TimeField label="From" value={settings.quietHours.start} onChange={(t) => updateSettings({ quietHours: { ...settings.quietHours, start: t } })} />
           </View>
@@ -85,7 +85,7 @@ export default function NotificationSettings() {
       </FormSection>
 
       <FormSection title="Active hours for nudges" description={`Quote nudges arrive at a random time between ${formatTime(settings.activeHours.start)} and ${formatTime(settings.activeHours.end)}.`}>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flexDirection: 'row', gap: 12 }}>
           <View style={{ flex: 1 }}>
             <TimeField label="From" value={settings.activeHours.start} onChange={(t) => updateSettings({ activeHours: { ...settings.activeHours, start: t } })} />
           </View>

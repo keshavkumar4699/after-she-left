@@ -31,6 +31,8 @@ export interface ScreenProps {
   /** Overlays rendered above the scroll view (FAB, sticky buttons). */
   overlay?: ReactNode;
   headerCompact?: boolean;
+  /** Let a background behind the screen (a gradient) show through. */
+  transparent?: boolean;
 }
 
 export function Screen({
@@ -47,6 +49,7 @@ export function Screen({
   contentStyle,
   overlay,
   headerCompact,
+  transparent,
 }: ScreenProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -109,7 +112,9 @@ export function Screen({
   );
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: transparent ? 'transparent' : colors.bg }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {scroll ? (
         <ScrollView
           style={{ flex: 1 }}
@@ -157,6 +162,6 @@ export function FormSection({ title, description, children }: { title: string; d
 const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   footer: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
 });

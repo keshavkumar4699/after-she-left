@@ -38,3 +38,10 @@ export function dueLessons(mistakes: Mistake[], today: DayKey): Mistake[] {
     .filter((m) => !m.deletedAt && !m.paused && m.status !== 'archived' && isDue(m.review, today))
     .sort((a, b) => (a.review.nextReviewOn < b.review.nextReviewOn ? -1 : 1));
 }
+
+/** Study cards due today, oldest first. */
+export function dueCards<T extends { deletedAt?: number | null; review: ReviewState }>(cards: T[], today: DayKey): T[] {
+  return cards
+    .filter((c) => !c.deletedAt && isDue(c.review, today))
+    .sort((a, b) => (a.review.nextReviewOn < b.review.nextReviewOn ? -1 : 1));
+}

@@ -31,6 +31,8 @@ export function defaultSettings(): Settings {
     lockAfterSec: 30,
     secureScreen: false,
     onboarded: false,
+    path: null,
+    pandaName: 'Bao',
     installSeed: Math.floor(Math.random() * 2 ** 31),
   };
 }
@@ -40,7 +42,14 @@ export function initialData(): DataState {
   return {
     settings: defaultSettings(),
     plan: newTrialPlan(now),
-    usage: { aiWeek: '', aiPrayersThisWeek: 0, regenDay: '', regenerationsToday: 0, lastInterstitialDay: null },
+    usage: {
+      aiWeek: '',
+      aiPrayersThisWeek: 0,
+      regenDay: '',
+      regenerationsToday: 0,
+      lastInterstitialDay: null,
+      aiRemaining: { month: '', coach: null, cards: null, dictation: null },
+    },
     mistakes: {},
     circumstances: {},
     checkins: {},
@@ -48,9 +57,14 @@ export function initialData(): DataState {
     habits: {},
     habitLogs: {},
     prayers: {},
+    decks: {},
+    cards: {},
+    coach: [],
     quoteBag: emptyBag(),
     todayMood: null,
     sync: { uid: null, lastPulledAt: 0, lastPushedAt: 0 },
+    engagement: { firstOpenDay: null, lastOpenDay: null, openDays: 0, launchPaywallDay: null, trialStarted: false },
+    progression: { lastSeenLeague: null },
   };
 }
 

@@ -57,7 +57,7 @@ export default function HabitsScreen() {
       title="Habits"
       subtitle="Previous, now and next. Stay with what matters."
       right={
-        <View style={{ flexDirection: 'row', gap: 6 }}>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
           <IconButton icon="calendar-week" label="Weekly planner" variant="tonal" onPress={() => router.push('/planner')} />
           <IconButton icon="plus" label="New habit" variant="filled" onPress={() => router.push('/habit/new')} />
         </View>
@@ -89,7 +89,7 @@ export default function HabitsScreen() {
           />
         </Card>
       ) : (
-        <View style={{ gap: 14 }}>
+        <View style={{ gap: 16 }}>
           <SegmentedControl
             options={[
               { value: 'week', label: 'Week', icon: 'view-week-outline' },
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingHorizontal: 18,
+    paddingHorizontal: 20,
     height: 46,
     borderWidth: 1,
     elevation: 4,

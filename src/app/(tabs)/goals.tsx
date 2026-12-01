@@ -77,7 +77,7 @@ function GoalCard({ goal, today, habitEmojis }: { goal: Goal; today: string; hab
   const done = goal.milestones.filter((m) => m.done).length;
   const days = diffDays(today, goal.targetDate);
   return (
-    <Card onPress={() => router.push(`/goal/${goal.id}`)} accessibilityLabel={`Goal: ${goal.title}`} padding={18}>
+    <Card onPress={() => router.push(`/goal/${goal.id}`)} accessibilityLabel={`Goal: ${goal.title}`} padding={20}>
       <View style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Icon name={meta.icon} size={18} color={colors.textMuted} />
@@ -92,7 +92,7 @@ function GoalCard({ goal, today, habitEmojis }: { goal: Goal; today: string; hab
         </View>
         <Text variant="h3">{goal.title}</Text>
         {goal.affirmation ? (
-          <Text variant="serifItalic" tone="muted" numberOfLines={3}>
+          <Text variant="quote" tone="muted" numberOfLines={3}>
             “{goal.affirmation}”
           </Text>
         ) : null}
@@ -101,7 +101,7 @@ function GoalCard({ goal, today, habitEmojis }: { goal: Goal; today: string; hab
           {goal.place ? <Meta icon="map-marker-outline" text={goal.place} /> : null}
         </View>
         {goal.milestones.length ? (
-          <View style={{ gap: 6 }}>
+          <View style={{ gap: 8 }}>
             <ProgressBar progress={done / goal.milestones.length} />
             <Text variant="caption" tone="muted">
               {done} of {goal.milestones.length} milestones
@@ -109,7 +109,7 @@ function GoalCard({ goal, today, habitEmojis }: { goal: Goal; today: string; hab
           </View>
         ) : null}
         {habitEmojis.length ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             {habitEmojis.map((e, i) => (
               <Avatar key={i} emoji={e} size={28} />
             ))}
@@ -126,7 +126,7 @@ function GoalCard({ goal, today, habitEmojis }: { goal: Goal; today: string; hab
 function Meta({ icon, text }: { icon: IconName; text: string }) {
   const { colors } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', maxWidth: '100%' }}>
+    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', maxWidth: '100%' }}>
       <Icon name={icon} size={15} color={colors.textMuted} />
       <Text variant="caption" tone="muted" numberOfLines={1}>
         {text}

@@ -5,15 +5,16 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { env } from '@/config/env';
+import { PRICES } from '@/domain/entitlements';
+import { LeagueEmblem } from '@/features/panda/LeagueBits';
+import { Panda } from '@/features/panda/Panda';
 import { buildDemo } from '@/store/demo';
-import { usePlanInfo } from '@/store/hooks';
+import { usePlanInfo, useProgression } from '@/store/hooks';
 import { useStore } from '@/store/useStore';
-import { useTheme } from '@/theme/ThemeProvider';
 import type { ThemeMode } from '@/theme/ThemeProvider';
-import { Avatar, Badge, Button, Card, Dialog, Divider, ListItem, Screen, SectionHeader, SegmentedControl, Text, TextField, toast } from '@/ui';
+import { Badge, BottomSheet, Button, Card, Dialog, Divider, ListItem, PressableScale, Screen, SectionHeader, SegmentedControl, Text, TextField, toast } from '@/ui';
 
 export default function MeScreen() {
-  const { colors } = useTheme();
   const settings = useStore((s) => s.settings);
   const updateSettings = useStore((s) => s.updateSettings);
   const loadDemo = useStore((s) => s.loadDemo);
@@ -22,6 +23,9 @@ export default function MeScreen() {
   const [editingName, setEditingName] = useState(false);
   const [name, setName] = useState(settings.displayName);
   const [confirm, setConfirm] = useState<'demo' | 'reset' | null>(null);
+  const [renaming, setRenaming] = useState(false);
+  const [pandaName, setPandaName] = useState(settings.pandaName);
+  const prog = useProgression();
 
   const planBadge =
     tier === 'premium' ? { label: 'Premium', tone: 'primary' as const } : tier === 'trial' ? { label: `Trial · ${trialDaysLeft} days left`, tone: 'accent' as const } : { label: 'Free plan', tone: 'neutral' as const };
@@ -29,10 +33,12 @@ export default function MeScreen() {
   return (
     <Screen tabBar title="Me">
       <View style={{ gap: 24 }}>
-        <Card padding={18}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-            <Avatar label={settings.displayName || 'You'} size={56} color={colors.violet} />
-            <View style={{ flex: 1, gap: 6 }}>
+        <Card padding={20}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+            <PressableScale onPress={() => router.push('/league')} accessibilityRole="button" accessibilityLabel={`${prog.pandaName}'s league`}>
+              <Panda league={prog.league.id} path={prog.path} mood={prog.panda.mood} energy={prog.panda.energy} size={72} name={prog.pandaName} animated={false} />
+            </PressableScale>
+            <View style={{ flex: 1, gap: 8 }}>
               {editingName ? (
                 <TextField
                   value={name}
@@ -49,7 +55,14 @@ export default function MeScreen() {
                   {settings.displayName || 'Add your name'}
                 </Text>
               )}
-              <Badge label={planBadge.label} tone={planBadge.tone} icon="crown-outline" />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <Badge label={planBadge.label} tone={planBadge.tone} icon="crown-outline" />
+                <LeagueEmblem league={prog.league.id} size={16} />
+                <Text variant="caption" tone="muted">
+                  {prog.league.name}
+                  {prog.pathInfo ? ` · ${prog.pathInfo.name}` : ''}
+                </Text>
+              </View>
             </View>
             {editingName ? (
               <Button
@@ -65,14 +78,14 @@ export default function MeScreen() {
         </Card>
 
         {tier !== 'premium' ? (
-          <Card variant="hero" padding={18} onPress={() => router.push('/paywall')} accessibilityLabel="See Premium">
-            <View style={{ gap: 6 }}>
+          <Card variant="hero" padding={20} onPress={() => router.push('/paywall')} accessibilityLabel="See Premium">
+            <View style={{ gap: 8 }}>
               <Text variant="overline" tone="muted">
                 {tier === 'trial' ? `${trialDaysLeft} days of Premium left` : 'Free plan with ads'}
               </Text>
-              <Text variant="h3">Unlimited habits, AI prayers, no ads</Text>
+              <Text variant="h3">{prog.pandaName}&apos;s full power: AI coach, cards from notes, voice</Text>
               <Text variant="caption" tone="muted">
-                $20 / month · cancel anytime
+                {PRICES.annual.perMonthLabel}/month billed yearly, or {PRICES.monthly.label} monthly · cancel anytime
               </Text>
             </View>
           </Card>
@@ -80,7 +93,15 @@ export default function MeScreen() {
 
         <View>
           <SectionHeader title="Your system" />
-          <Card padding={6}>
+          <Card padding={8}>
+            <ListItem icon="shield-crown-outline" title="League & path" subtitle={`${prog.power.total.toLocaleString()} power · ${prog.league.armor.toLowerCase()}`} onPress={() => router.push('/league')} />
+            <Divider inset={64} />
+            <ListItem icon="panda" title="Your panda" value={prog.pandaName} onPress={() => setRenaming(true)} />
+            <Divider inset={64} />
+            <ListItem icon="forum-outline" title={`Talk to ${prog.pandaName}`} subtitle="AI coach for hard moments and plans" onPress={() => router.push('/coach')} />
+            <Divider inset={64} />
+            <ListItem icon="cards-outline" title="Study cards" subtitle="Make review cards from your notes" onPress={() => router.push('/cards')} />
+            <Divider inset={64} />
             <ListItem icon="calendar-week" title="Weekly planner" subtitle="Spread habits across the week" onPress={() => router.push('/planner')} />
             <Divider inset={64} />
             <ListItem icon="map-marker-radius-outline" title="Circumstances & places" subtitle="When and where lessons remind you" onPress={() => router.push('/circumstances')} />
@@ -93,7 +114,7 @@ export default function MeScreen() {
 
         <View>
           <SectionHeader title="Settings" />
-          <Card padding={6}>
+          <Card padding={8}>
             <ListItem icon="hands-pray" title="Daily prayer" subtitle="Style, time and AI" onPress={() => router.push('/settings/prayer')} />
             <Divider inset={64} />
             <ListItem icon="bell-outline" title="Reminders" subtitle="Notifications, quiet hours" onPress={() => router.push('/settings/notifications')} />
@@ -121,7 +142,7 @@ export default function MeScreen() {
 
         <View>
           <SectionHeader title="About" />
-          <Card padding={6}>
+          <Card padding={8}>
             <ListItem icon="palette-outline" title="Design system" subtitle="Every UI element in one place" onPress={() => router.push('/ui-kit')} />
             <Divider inset={64} />
             <ListItem icon="file-document-outline" title="Privacy policy" onPress={() => WebBrowser.openBrowserAsync(env.privacyUrl)} />
@@ -132,7 +153,7 @@ export default function MeScreen() {
 
         <View>
           <SectionHeader title="Developer" />
-          <Card padding={6}>
+          <Card padding={8}>
             <ListItem icon="database-import-outline" title="Load sample data" subtitle="Explore the app with realistic examples" onPress={() => setConfirm('demo')} />
             <Divider inset={64} />
             <ListItem icon="restore" title="Reset everything" subtitle="Delete all data on this device" destructive onPress={() => setConfirm('reset')} />
@@ -144,6 +165,22 @@ export default function MeScreen() {
         </Text>
       </View>
 
+      <BottomSheet
+        visible={renaming}
+        onClose={() => setRenaming(false)}
+        title="Your panda's name"
+        footer={
+          <Button
+            label="Save"
+            fullWidth
+            onPress={() => {
+              updateSettings({ pandaName: pandaName.trim() || 'Bao' });
+              setRenaming(false);
+            }}
+          />
+        }>
+        <TextField value={pandaName} onChangeText={setPandaName} placeholder="Bao" icon="panda" maxLength={20} autoFocus />
+      </BottomSheet>
       <Dialog
         visible={confirm === 'demo'}
         onClose={() => setConfirm(null)}
@@ -153,7 +190,7 @@ export default function MeScreen() {
         confirmLabel="Load samples"
         cancelLabel="Cancel"
         onConfirm={() => {
-          loadDemo(buildDemo(settings.displayName || 'Keshav'));
+          loadDemo(buildDemo(settings.displayName || 'Alex'));
           toast('Sample data loaded', { icon: 'check' });
           router.replace('/');
         }}

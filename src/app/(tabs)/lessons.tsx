@@ -47,7 +47,7 @@ export default function LessonsScreen() {
       title="Lessons"
       subtitle="Mistakes turned into rules you live by."
       right={
-        <View style={{ flexDirection: 'row', gap: 6 }}>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
           <IconButton icon="map-marker-radius-outline" label="Circumstances and places" variant="tonal" onPress={() => router.push('/circumstances')} />
           <IconButton icon="plus" label="Record a mistake" variant="filled" onPress={() => router.push('/mistake/new')} />
         </View>
@@ -55,7 +55,7 @@ export default function LessonsScreen() {
       <View style={{ gap: 16 }}>
         {due.length > 0 ? (
           <Banner
-            tone="violet"
+            tone="spirit"
             icon="cards-outline"
             title={`${due.length} lesson${due.length > 1 ? 's' : ''} to review`}
             message="Spaced review keeps a lesson alive: 1, 3, 7, 14, 30, 60 and 120 days."
@@ -64,7 +64,7 @@ export default function LessonsScreen() {
           />
         ) : null}
 
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flexDirection: 'row', gap: 12 }}>
           <StatTile style={{ flex: 1 }} label="Avoided · 30d" value={String(stats.avoided)} icon="shield-check-outline" />
           <StatTile style={{ flex: 1 }} label="Slips · 30d" value={String(stats.repeated)} icon="repeat" />
         </View>

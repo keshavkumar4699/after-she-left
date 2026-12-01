@@ -63,13 +63,13 @@ export default function PrayerSettings() {
       )}
 
       {prayer ? (
-        <Card variant="prayer" padding={18} onPress={() => router.push('/prayer')} accessibilityLabel="Open today's prayer">
-          <View style={{ gap: 6 }}>
+        <Card variant="prayer" padding={20} onPress={() => router.push('/prayer')} accessibilityLabel="Open today's prayer">
+          <View style={{ gap: 8 }}>
             <Text variant="overline" tone="muted">
               Today
             </Text>
             <Text variant="h3">{prayer.title}</Text>
-            <Text variant="serifItalic" tone="muted" numberOfLines={2}>
+            <Text variant="quote" tone="muted" numberOfLines={2}>
               {prayer.text.split('\n')[0]}
             </Text>
           </View>

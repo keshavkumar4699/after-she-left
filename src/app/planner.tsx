@@ -100,14 +100,14 @@ export default function PlannerScreen() {
             ))}
           </ScrollView>
 
-          <View style={{ gap: 10 }}>
+          <View style={{ gap: 12 }}>
             {week.map((day) => {
               const items = byDay.get(day) ?? [];
               const past = diffDays(today, day) < 0;
               const p = dayProgress(day, logs.filter((l) => l.day === day), today, ids);
               return (
-                <Card key={day} padding={14} emphasized={day === today} style={past ? { opacity: 0.75 } : undefined}>
-                  <View style={{ gap: 10 }}>
+                <Card key={day} padding={16} emphasized={day === today} style={past ? { opacity: 0.75 } : undefined}>
+                  <View style={{ gap: 12 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                       <ProgressRing progress={p.ratio} size={36} stroke={4} trackColor={p.isRest ? colors.rest : colors.track}>
                         <Text variant="caption" style={{ fontSize: 10 }}>
@@ -134,7 +134,7 @@ export default function PlannerScreen() {
                             style={{
                               flexDirection: 'row',
                               alignItems: 'center',
-                              gap: 6,
+                              gap: 8,
                               paddingHorizontal: 12,
                               height: 34,
                               borderRadius: radius.pill,

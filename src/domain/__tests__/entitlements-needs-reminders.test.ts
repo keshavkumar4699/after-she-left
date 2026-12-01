@@ -157,12 +157,13 @@ describe('reminder planner', () => {
       now: new Date(NOW),
     });
     const ids = plan.map((n) => n.id);
-    expect(ids).toContain('prayer');
+    expect(ids).toContain('prayer:2026-10-06');
+    expect(plan.find((n) => n.id === 'prayer:2026-10-06')?.body).toBe('Gym is planned today. Your prayer is ready: one minute, then we go.');
     expect(ids).toEqual(expect.arrayContaining(['circ:c1:1', 'circ:c1:5']));
     expect(plan.find((n) => n.id === 'circ:c1:1')?.trigger).toEqual({ type: 'weekly', weekday: 2, hour: 22, minute: 30 });
     expect(ids).toContain('review:2026-10-06');
     expect(ids).not.toContain('review:2026-10-05');
-    expect(ids).toContain('planning');
+    expect(ids).toContain('planning:2026-10-11');
     expect(ids).toContain(`nmt:${TODAY}`);
     const nudges = plan.filter((n) => n.id.startsWith('nudge:'));
     expect(nudges.length).toBeGreaterThan(0);
@@ -203,6 +204,59 @@ describe('reminder planner', () => {
     expect(circ.every((n) => n.id.startsWith('circ:c1'))).toBe(true);
     expect(circ[0].title).toBe('A gentle reminder');
     expect(circ[0].body).not.toContain('lonely');
+  });
+
+  it('backs off when the user stays away: gentle notes, then one honest goodbye, then silence', () => {
+    const gym = habit({ id: 'gym', name: 'Gym' });
+    const days = ['2026-10-05', '2026-10-06', '2026-10-07', '2026-10-08', '2026-10-09', '2026-10-10', '2026-10-11'];
+    const base = {
+      settings,
+      circumstances: [lateNight],
+      mistakes: [mistake({ id: 'm1', circumstanceIds: ['c1'], review: { stage: 0, nextReviewOn: '2026-10-05', lapses: 0 } })],
+      habits: [gym],
+      logs: [log('gym', '2026-10-04', 'planned'), ...days.map((d) => log('gym', d, 'planned'))],
+      quotes,
+      seed: 1234,
+      scheduledCircumstanceLimit: 3,
+      pandaName: 'Mochi',
+      now: new Date(NOW),
+    };
+    // Last opened 2026-10-02: away 3 on 10-05 (today, prayer time already passed), 4 on 10-06 …
+    const plan = planNotifications({ ...base, lastOpenDay: '2026-10-02' });
+    const ids = plan.map((n) => n.id);
+    expect(ids).toEqual(expect.arrayContaining(['comeback:2026-10-07', 'goodbye:2026-10-09']));
+    expect(ids).not.toContain('comeback:2026-10-06'); // every other morning
+    expect(ids.filter((i) => i.startsWith('prayer:') || i.startsWith('nudge:') || i.startsWith('review:') || i.startsWith('nmt:'))).toEqual([]);
+    expect(ids.some((i) => i.startsWith('goodbye:2026-10-1') || i.startsWith('comeback:2026-10-1'))).toBe(false);
+    // The user's own lesson reminders are never backed off.
+    expect(ids).toContain('circ:c1:1');
+    const goodbye = plan.find((n) => n.id === 'goodbye:2026-10-09')!;
+    expect(goodbye.title).toBe('A note from Mochi');
+    expect(goodbye.body).toMatch(/stop sending them for now/);
+    // Opening the app brings everything back.
+    const back = planNotifications({ ...base, lastOpenDay: TODAY }).map((n) => n.id);
+    expect(back).toContain('prayer:2026-10-06');
+    expect(back.some((i) => i.startsWith('goodbye:'))).toBe(false);
+  });
+
+  it('keeps habit names as written and speaks as the panda', () => {
+    const read = habit({ id: 'read', name: 'Read 10 Pages' });
+    const plan = planNotifications({
+      settings,
+      circumstances: [],
+      mistakes: [],
+      habits: [read],
+      logs: [log('read', '2026-10-04', 'planned'), log('read', TODAY, 'planned')],
+      quotes,
+      seed: 1,
+      scheduledCircumstanceLimit: 3,
+      pandaName: 'Bao',
+      lastOpenDay: TODAY,
+      now: new Date(NOW),
+    });
+    const nmt = plan.find((n) => n.id === `nmt:${TODAY}`)!;
+    expect(nmt.body).toBe('Read 10 Pages slipped yesterday. Two minutes today keeps the chain alive, and Bao gets the power.');
+    expect(plan.find((n) => n.id === 'prayer:2026-10-06')?.title).toBe('Bao: good morning');
   });
 
   it('cycles through the whole quote library before repeating (any window of N days)', () => {

@@ -38,7 +38,7 @@ export default function DayScreen() {
         </View>
       </Card>
       {plan.length ? (
-        <View style={{ gap: 10 }}>
+        <View style={{ gap: 12 }}>
           {plan.map((slot) => (
             <HabitRow key={slot.habit.id} habit={slot.habit} log={logsOfDay.get(slot.habit.id)!} />
           ))}
